@@ -1,0 +1,47 @@
+{
+  "properties": {
+    "displayName": "Foundry 模型部署 SKU 允許清單",
+    "description": "稽核不在核准清單中的模型部署 SKU。",
+    "policyType": "Custom",
+    "mode": "All",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "Microsoft Foundry"
+    },
+    "parameters": {
+      "allowedSkus": {
+        "type": "Array",
+        "defaultValue": [
+          "Standard",
+          "ProvisionedManaged"
+        ]
+      },
+      "effect": {
+        "type": "String",
+        "defaultValue": "Audit",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ]
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.CognitiveServices/accounts/deployments"
+          },
+          {
+            "field": "Microsoft.CognitiveServices/accounts/deployments/sku.name",
+            "notIn": "[parameters('allowedSkus')]"
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

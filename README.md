@@ -2,31 +2,45 @@
 
 整理數位發展部《人工智慧應用內控管理要點（範本）》的重點，並提供平台設定與政策實作參考。機關應依自身業務、資料分級、契約及風險評估決定適用措施；套用設定不代表符合內控要求。
 
-**查證日：2026-12-23。**本專案非官方、未經法律審查、未在任何租用戶實測。原始分析曾經另一個 AI 模型審核，本次公開整理尚未經獨立複審。產品功能與文件可能變動，使用前應重新確認。
+**查證日：2026-12-23。**本專案非官方、未經法律審查。已做靜態檢查與文件審閱，未在租用戶部署或驗證。產品功能與文件可能變動，使用前應重新確認。
 
 ## 目錄
 
 - [範本分析](docs/template-analysis.md)：適用對象、資料分級、環境與治理要求。
 - [平台設定清單](platforms/azure/configuration.md)：依資料等級規劃設定與尚待驗證事項。
 - [平台原則策略與自訂原則](platforms/azure/policy.md)：內建原則、限制、JSON 與建立指令。
+- [維護與延伸指南](AGENTS.md)：fork 後需調整項目、來源檔與驗證方式。
+
+## 目錄結構
+
+Azure 內容放在 `platforms/azure/`，參考 Azure/azure-policy 的分層目錄慣例：
+
+- `policyDefinitions/`：每個自訂原則各有一個資料夾，含完整定義、CLI 匯入用 rules／parameters JSON 與 Portal／CLI 說明。
+- `policySetDefinitions/`：以 `azurepolicyset.json` 定義非機敏與中度機敏 initiative；內建原則只引用原則 ID。
+- `policyAssignments/`：分資料類別保存 opt-in assignment 定義。
+- `templates/`：訂用帳戶層級 Bicep 與編譯後的 `azuredeploy.json`。
+- `tools/`：從完整自訂原則定義產生 CLI 匯入 JSON，並編譯 Bicep 範本。
+- `configuration.md`、`policy.md`：平台設定及原則說明。
 
 ## 一次匯入原則
 
-訂用帳戶層級範本會建立 2 個自訂原則及非機敏、中度機敏 2 個 initiative，預設**不指派**。範本已編譯，但未在任何租用戶驗證或實測；應先在測試範圍確認相依、版本與效果。
+訂用帳戶層級範本會建立 2 個自訂原則、2 個 initiative（非機敏含 4 個內建原則；中度機敏含 21 個內建原則及 2 個自訂原則），預設**不指派**。中度機敏 initiative 的區域、Storage、Cosmos DB、Key Vault、AI Search 及 Application Insights 原則會檢查整個訂用帳戶內符合條件的資源，不只 Foundry 資源。已做靜態檢查與文件審閱，未在租用戶部署或驗證；應先在測試範圍確認相依、版本與效果。
 
-[![部署至 Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fpichuang%2Fmoda-ai-internal-control%2Fai-internal-control%2Fplatforms%2Fazure%2Fazuredeploy.json)
+[![部署至 Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fpichuang%2Fmoda-ai-internal-control%2Fmain%2Fplatforms%2Fazure%2Ftemplates%2Fazuredeploy.json)
 
-按鈕目前指向提案分支；若該分支移除，請改用主分支的範本。部署需要訂用帳戶層級的原則定義、initiative、指派及部署寫入權限；先確認目標名稱沒有既有同名定義或指派，避免覆寫。
+部署需要訂用帳戶層級的原則定義、initiative、指派及部署寫入權限。最小內建角色可從 [`Resource Policy Contributor`](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/management-and-governance#resource-policy-contributor) 開始確認。先確認目標名稱沒有既有同名定義或指派，避免覆寫。
 
-不論是否指派，都必須輸入 Log Analytics 工作區完整資源 ID，供中度機敏診斷原則使用。`allowedLocations`、`allowedPublishers`、`allowedAssetIds` 及 `permittedDestinations` 預設空陣列：空的模型清單會使所有模型不合規；空區域清單會使受管資源不合規；出站清單也需依實際需求填寫。
+只有在指派中度機敏 initiative 時，才須輸入 Log Analytics 工作區完整資源 ID。`allowedLocations`、`allowedPublishers`、`allowedAssetIds` 及 `permittedDestinations` 預設空陣列：空的模型清單會使所有模型不合規；空區域清單會使受管資源不合規；出站清單也需依實際需求填寫。
 
-`assignNonSensitive` 與 `assignModerateSensitive` 預設為 `false`；設為 `true` 才會在**整個訂用帳戶**指派相應 initiative，兩者同時啟用會同時套用。需要依資料分級隔離時，請另行設計較窄範圍，不要假設兩個指派會自動區分資源。原則效果固定為 Audit 或 AuditIfNotExists，`47ba1dd7` 固定為 Disabled，不建立 remediation 或角色指派；變更效果前應評估影響並重新設定。
+`assignNonSensitive` 與 `assignModerateSensitive` 預設為 `false`；設為 `true` 才會在**整個訂用帳戶**指派相應 initiative，兩者同時啟用會同時套用。需要依資料分級隔離時，請另行設計較窄範圍，不要假設兩個指派會自動區分資源。原則效果固定為 Audit 或 AuditIfNotExists；不建立受控識別、remediation 或角色指派。`55d1f543` 預設使用 `audit` 類別群組，`allLogs` 保持停用。若要改用 DeployIfNotExists（DINE）或 Modify，須另加 assignment identity、location 及所需角色；`55d1f543` 的受控識別需要 Log Analytics Contributor。這些變更路徑未在租用戶實測。
+
+中度機敏 initiative 的 approved tools 清單預設為空，會使有工具的 agent 顯示不合規；denied tools 清單預設為空，沒有封鎖效果。請先評估工具清單與適用性，避免把 Audit 結果誤認為已強制阻擋。
 
 ### Azure Portal
 
 1. 選取上方按鈕，確認載入的範本與來源。
-2. 或在 Portal 搜尋「部署自訂範本」，選取「在編輯器中建立您自己的範本」，載入本專案的 [azuredeploy.json](platforms/azure/azuredeploy.json) 並儲存。
-3. 選擇目標訂用帳戶與部署位置，填入工作區資源 ID 及清單；只有明確需要指派時才將相應參數設為 `true`。
+2. 或在 Portal 搜尋「部署自訂範本」，選取「在編輯器中建立您自己的範本」，載入本專案的 [azuredeploy.json](platforms/azure/templates/azuredeploy.json) 並儲存。
+3. 選擇目標訂用帳戶與部署位置；若指派中度機敏 initiative，填入工作區資源 ID 及核准清單。只有明確需要指派時才將相應參數設為 `true`。
 4. 檢查範本及參數，取得授權後部署。完成後在 Azure Policy 確認定義、initiative 及是否有預期的指派。
 
 ### Azure CLI
@@ -37,17 +51,35 @@
 az deployment sub what-if \
   --subscription '<訂用帳戶>' \
   --location '<部署位置>' \
-  --template-file platforms/azure/azuredeploy.json \
-  --parameters 'logAnalyticsResourceId=<工作區完整資源 ID>'
+  --template-file platforms/azure/templates/azuredeploy.json
 
 az deployment sub create \
   --subscription '<訂用帳戶>' \
   --location '<部署位置>' \
-  --template-file platforms/azure/azuredeploy.json \
-  --parameters 'logAnalyticsResourceId=<工作區完整資源 ID>'
+  --template-file platforms/azure/templates/azuredeploy.json
 ```
 
 確定需要指派時，在 `--parameters` 後另提供 `assignNonSensitive=true` 或 `assignModerateSensitive=true`，並提供適用的允許清單。先在測試範圍核對政策結果與影響。
+
+陣列參數範例：將 `eastus2`、`OpenAI`、模型資產 URI 與允許的目的地換成經核准的值；空白的 `allowedPublishers` 和 `allowedAssetIds` 會使所有模型不合規。
+
+```bash
+az deployment sub create \
+  --subscription '<訂用帳戶>' \
+  --location '<部署位置>' \
+  --template-file platforms/azure/templates/azuredeploy.json \
+  --parameters \
+    'logAnalyticsResourceId=<工作區完整資源 ID>' \
+    'assignModerateSensitive=true' \
+    'allowedLocations=["eastus2"]' \
+    'allowedPublishers=["OpenAI"]' \
+    'allowedAssetIds=["azureml://registries/azure-openai/models/gpt-5/"]' \
+    'permittedDestinations=["api.example.com"]'
+```
+
+將 `assign*` 參數改回 `false` 只會略過該指派資源，不會移除先前建立的指派；如需移除，請按下方清理步驟確認並處理。
+
+Instant access（Preview）目前僅支援 West US 3 的 Foundry project，Azure Policy 也適用於 instant access。可在帳戶設定 `properties.instant.modelAllowList: []` 停用 instant access。**推論：**模型 SKU 原則只檢查 deployment，能否管到 instant access 尚未確認，不能假設它會封鎖 instant access。
 
 ### 清理
 

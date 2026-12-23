@@ -1,0 +1,72 @@
+{
+  "properties": {
+    "displayName": "人工智慧內控：非機敏",
+    "description": "供非機敏資料使用的初始稽核原則集合。",
+    "policyType": "Custom",
+    "parameters": {
+      "allowedPublishers": {
+        "type": "Array",
+        "defaultValue": [],
+        "metadata": {
+          "displayName": "允許的模型發行者",
+          "description": "空清單會使所有模型不合規。"
+        }
+      },
+      "allowedAssetIds": {
+        "type": "Array",
+        "defaultValue": [],
+        "metadata": {
+          "displayName": "允許的模型資產 ID",
+          "description": "列出核准的模型資產 ID。"
+        }
+      }
+    },
+    "policyDefinitions": [
+      {
+        "policyDefinitionReferenceId": "disableKeys",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/71ef260a-8f18-47b7-abcb-62d0673d94dc",
+        "parameters": {
+          "effect": {
+            "value": "Audit"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "diagnosticLogs",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/1b4d1c4e-934c-4703-944c-27c82c06bebb",
+        "parameters": {
+          "effect": {
+            "value": "AuditIfNotExists"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "approvedModels",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/aafe3651-cb78-4f68-9f81-e7e41509110f",
+        "parameters": {
+          "effect": {
+            "value": "Audit"
+          },
+          "allowedPublishers": {
+            "value": "[parameters('allowedPublishers')]"
+          },
+          "allowedAssetIds": {
+            "value": "[parameters('allowedAssetIds')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "modelEligibility",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/8791d062-ba96-4c34-b604-8538f7e30ca0",
+        "parameters": {
+          "effect": {
+            "value": "Audit"
+          },
+          "denyPreviewModels": {
+            "value": true
+          }
+        }
+      }
+    ]
+  }
+}
