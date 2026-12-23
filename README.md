@@ -32,7 +32,7 @@ Azure 內容放在 `platforms/azure/`，參考 Azure/azure-policy 的分層目�
 
 只有在指派中度機敏 initiative 時，才須輸入 Log Analytics 工作區完整資源 ID。`allowedLocations`、`allowedPublishers`、`allowedAssetIds` 及 `permittedDestinations` 預設空陣列：空的模型清單會使所有模型不合規；空區域清單會使受管資源不合規；出站清單也需依實際需求填寫。
 
-`assignNonSensitive` 與 `assignModerateSensitive` 預設為 `false`；設為 `true` 才會在**整個訂用帳戶**指派相應 initiative，兩者同時啟用會同時套用。需要依資料分級隔離時，請另行設計較窄範圍，不要假設兩個指派會自動區分資源。原則效果固定為 Audit 或 AuditIfNotExists；不建立受控識別、remediation 或角色指派。`55d1f543` 預設使用 `audit` 類別群組，`allLogs` 保持停用。若要改用 DeployIfNotExists（DINE）或 Modify，須另加 assignment identity、location 及所需角色；`55d1f543` 的受控識別需要 Log Analytics Contributor。這些變更路徑未在租用戶實測。
+`assignNonSensitive` 與 `assignModerateSensitive` 預設為 `false`；設為 `true` 才會在**整個訂用帳戶**指派相應 initiative，兩者同時啟用會同時套用。需要依資料分級隔離時，請另行設計較窄範圍，不要假設兩個指派會自動區分資源。原則效果固定為 Audit 或 AuditIfNotExists；不建立受控識別、remediation 或角色指派。`55d1f543` 的範本效果為 AuditIfNotExists，並要求 `audit` 類別群組、停用 `allLogs`；既有 `allLogs` 或逐項啟用的診斷類別可能被判為不合規。該原則定義的預設效果是 DeployIfNotExists（DINE），但範本指派沒有 identity；此情境能否成功建立尚未確認。若要改用 DINE 或 Modify，須另加 assignment identity、location 及所需角色；`55d1f543` 的受控識別需要 Log Analytics Contributor。這些變更路徑未在租用戶實測。
 
 中度機敏 initiative 的 approved tools 清單預設為空，會使有工具的 agent 顯示不合規；denied tools 清單預設為空，沒有封鎖效果。請先評估工具清單與適用性，避免把 Audit 結果誤認為已強制阻擋。
 
@@ -59,9 +59,9 @@ az deployment sub create \
   --template-file platforms/azure/templates/azuredeploy.json
 ```
 
-確定需要指派時，在 `--parameters` 後另提供 `assignNonSensitive=true` 或 `assignModerateSensitive=true`，並提供適用的允許清單。先在測試範圍核對政策結果與影響。
+確定需要指派時，加上 `--parameters` 並提供 `assignNonSensitive=true` 或 `assignModerateSensitive=true`，以及適用的允許清單。先在測試範圍核對政策結果與影響。
 
-陣列參數範例：將 `eastus2`、`OpenAI`、模型資產 URI 與允許的目的地換成經核准的值；空白的 `allowedPublishers` 和 `allowedAssetIds` 會使所有模型不合規。
+以下範例指派中度機敏 initiative，因此必須提供 Log Analytics 工作區完整資源 ID。此範例將 `allowedPublishers` 留空，只依 `allowedAssetIds` 核准模型；將 `eastus2`、模型資產 URI 與允許的目的地換成經核准的值。兩個模型清單都空白時，所有模型都會不合規。
 
 ```bash
 az deployment sub create \
@@ -72,7 +72,7 @@ az deployment sub create \
     'logAnalyticsResourceId=<工作區完整資源 ID>' \
     'assignModerateSensitive=true' \
     'allowedLocations=["eastus2"]' \
-    'allowedPublishers=["OpenAI"]' \
+    'allowedPublishers=[]' \
     'allowedAssetIds=["azureml://registries/azure-openai/models/gpt-5/"]' \
     'permittedDestinations=["api.example.com"]'
 ```

@@ -4,10 +4,9 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFINITIONS = (
-    ROOT / "policyDefinitions/Foundry/Deployment/AllowedDeploymentSkus/azurepolicy.json",
-    ROOT / "policyDefinitions/Foundry/Network/DisablePublicNetwork/azurepolicy.json",
-)
+DEFINITIONS = sorted((ROOT / "policyDefinitions").rglob("azurepolicy.json"))
+if not DEFINITIONS:
+    raise FileNotFoundError(f"No azurepolicy.json files found under {ROOT / 'policyDefinitions'}")
 
 
 def write_json(path: Path, value: object) -> None:

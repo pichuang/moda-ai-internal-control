@@ -27,7 +27,7 @@ var nonSensitivePolicySet = loadJsonContent('../policySetDefinitions/DataClassif
 var moderatePolicySetTemplate = loadJsonContent('../policySetDefinitions/DataClassification/ModerateSensitive/azurepolicyset.json')
 var nonSensitiveAssignmentTemplate = loadJsonContent('../policyAssignments/DataClassification/NonSensitive/azurepolicyassignment.json')
 var moderateAssignmentTemplate = loadJsonContent('../policyAssignments/DataClassification/ModerateSensitive/azurepolicyassignment.json')
-var moderatePolicySet = json(replace(replace(string(moderatePolicySetTemplate), '__ALLOWED_SKUS_POLICY_ID__', subscriptionResourceId('Microsoft.Authorization/policyDefinitions', 'foundry-allowed-deployment-skus')), '__DISABLE_PUBLIC_NETWORK_POLICY_ID__', subscriptionResourceId('Microsoft.Authorization/policyDefinitions', 'foundry-disable-public-network')))
+var moderatePolicySet = json(replace(replace(string(moderatePolicySetTemplate), '__ALLOWED_SKUS_POLICY_ID__', allowedSkus.id), '__DISABLE_PUBLIC_NETWORK_POLICY_ID__', disablePublicNetwork.id))
 
 resource allowedSkus 'Microsoft.Authorization/policyDefinitions@2021-06-01' = {
   name: 'foundry-allowed-deployment-skus'

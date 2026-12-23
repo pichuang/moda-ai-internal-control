@@ -1,8 +1,8 @@
 # Azure Policy 策略與自訂原則
 
-查證日：2026-12-23。範本未要求使用 Azure Policy；以下為技術輔助建議，未在任何租用戶部署或實測。內建原則依 [Azure Policy 公開定義](https://github.com/Azure/azure-policy/tree/master/built-in-policies)整理，使用前重新核對版本、參數、範圍及可用性。
+查證日：2026-12-23。範本未要求使用 Azure Policy；以下為技術輔助建議，未在任何租用戶部署或實測。內建原則依 [Azure Policy 公開定義](https://github.com/Azure/azure-policy/tree/f00a11f/built-in-policies)整理，使用前重新核對版本、參數、範圍及可用性。
 
-可使用[訂用帳戶範本](../../README.md#一次匯入原則)一次建立兩個自訂原則與兩個 initiative。非機敏 initiative 包含 4 個內建原則；中度機敏 initiative 包含 21 個內建原則及 2 個自訂原則。範本中記錄的是查證時的內建版本，實際引用未鎖版，會使用服務提供的版本；其中 `Microsoft.CognitiveServices.Data` 模式不支援內建版本控制，部署前應重新核對。工具與出站 Preview 原則也包含在中度機敏 initiative。
+可使用[訂用帳戶範本](../../README.md#一次匯入原則)一次建立兩個自訂原則與兩個 initiative。非機敏 initiative 包含 4 個內建原則；中度機敏 initiative 包含 21 個內建原則及 2 個自訂原則。工具與出站 Preview 原則也包含在中度機敏 initiative。
 
 ## 指派策略
 

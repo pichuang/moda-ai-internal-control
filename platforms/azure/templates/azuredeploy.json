@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.36.1.42791",
-      "templateHash": "10613758040165760744"
+      "templateHash": "10745541522725729261"
     }
   },
   "parameters": {
@@ -556,7 +556,11 @@
       "type": "Microsoft.Authorization/policySetDefinitions",
       "apiVersion": "2025-03-01",
       "name": "ai-moderate-sensitive",
-      "properties": "[variables('moderatePolicySet').properties]"
+      "properties": "[variables('moderatePolicySet').properties]",
+      "dependsOn": [
+        "[subscriptionResourceId('Microsoft.Authorization/policyDefinitions', 'foundry-allowed-deployment-skus')]",
+        "[subscriptionResourceId('Microsoft.Authorization/policyDefinitions', 'foundry-disable-public-network')]"
+      ]
     },
     {
       "condition": "[parameters('assignNonSensitive')]",
