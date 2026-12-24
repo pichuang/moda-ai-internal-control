@@ -13,6 +13,7 @@
 - `platforms/azure/templates/azuredeploy.bicep`：訂用帳戶匯入範本來源；旁邊的 `azuredeploy.json` 是編譯產物，不可手改。
 - `platforms/azure/policyDefinitions/**/azurepolicy.rules.json` 與 `azurepolicy.parameters.json`：由完整自訂定義產生的 CLI 匯入檔，不可手改。
 - `platforms/azure/tools/build.py`：產生 CLI 匯入檔並編譯 Bicep。
+- [租用戶實測結果](platforms/azure/lab-results.md)：個別原則行為的租用戶實測結果與限制；不代表本 repo 的 JSON、initiative 或匯入範本已部署驗證。
 
 在儲存庫根目錄重建並檢查：
 

@@ -2,13 +2,14 @@
 
 整理數位發展部《人工智慧應用內控管理要點（範本）》的重點，並提供平台設定與政策實作參考。機關應依自身業務、資料分級、契約及風險評估決定適用措施；套用設定不代表符合內控要求。
 
-**查證日：2026-12-23。**本專案非官方、未經法律審查。已做靜態檢查與文件審閱，未在租用戶部署或驗證。產品功能與文件可能變動，使用前應重新確認。
+**查證日：2026-12-25。**本專案非官方、未經法律審查。已在租用戶測試個別原則行為，但不是本 repo 的一次匯入範本、initiative 或指派；實測定義與本 repo JSON 是否相同未知，這些檔案仍未在租用戶部署或驗證。產品功能與文件可能變動，使用前應重新確認。
 
 ## 目錄
 
 - [範本分析](docs/template-analysis.md)：適用對象、資料分級、環境與治理要求。
 - [平台設定清單](platforms/azure/configuration.md)：依資料等級規劃設定與尚待驗證事項。
 - [平台原則策略與自訂原則](platforms/azure/policy.md)：內建原則、限制、JSON 與建立指令。
+- [租用戶實測結果](platforms/azure/lab-results.md)：個別原則行為、測試條件、限制與未解問題。
 - [維護與延伸指南](AGENTS.md)：fork 後需調整項目、來源檔與驗證方式。
 
 ## 目錄結構
@@ -24,15 +25,15 @@ Azure 內容放在 `platforms/azure/`，參考 Azure/azure-policy 的分層目�
 
 ## 一次匯入原則
 
-訂用帳戶層級範本會建立 2 個自訂原則、2 個 initiative（非機敏含 4 個內建原則；中度機敏含 21 個內建原則及 2 個自訂原則），預設**不指派**。中度機敏 initiative 的區域、Storage、Cosmos DB、Key Vault、AI Search 及 Application Insights 原則會檢查整個訂用帳戶內符合條件的資源，不只 Foundry 資源。已做靜態檢查與文件審閱，未在租用戶部署或驗證；應先在測試範圍確認相依、版本與效果。
+訂用帳戶層級範本會建立 2 個自訂原則、2 個 initiative（非機敏含 4 個內建原則；中度機敏含 21 個內建原則及 2 個自訂原則），預設**不指派**。中度機敏 initiative 的區域、Storage、Cosmos DB、Key Vault、AI Search 及 Application Insights 原則會檢查整個訂用帳戶內符合條件的資源，不只 Foundry 資源。範本、initiative 與指派已做靜態檢查與文件審閱，仍未在租用戶部署或驗證；個別原則的租用戶測試結果不代表這些 repo 定義已驗證。部署前應先在測試範圍確認相依、版本與效果。
 
 [![部署至 Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fpichuang%2Fmoda-ai-internal-control%2Fmain%2Fplatforms%2Fazure%2Ftemplates%2Fazuredeploy.json)
 
 部署需要訂用帳戶層級的原則定義、initiative、指派及部署寫入權限。最小內建角色可從 [`Resource Policy Contributor`](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/management-and-governance#resource-policy-contributor) 開始確認。先確認目標名稱沒有既有同名定義或指派，避免覆寫。
 
-只有在指派中度機敏 initiative 時，才須輸入 Log Analytics 工作區完整資源 ID。`allowedLocations`、`allowedPublishers`、`allowedAssetIds` 及 `permittedDestinations` 預設空陣列：空的模型清單會使所有模型不合規；空區域清單會使受管資源不合規；出站清單也需依實際需求填寫。
+只有在指派中度機敏 initiative 時，才須輸入 Log Analytics 工作區完整資源 ID。`allowedLocations`、`allowedPublishers`、`allowedAssetIds` 及 `permittedDestinations` 預設空陣列：空的原則模型清單會使模型不合規；空區域清單會使受管資源不合規；出站清單也需依實際需求填寫。這與帳戶的 `properties.instant.modelAllowList` 不同；實測中將後者設為空清單會停用 instant access，但需等待數分鐘才生效，詳見[租用戶實測結果](platforms/azure/lab-results.md)。
 
-`assignNonSensitive` 與 `assignModerateSensitive` 預設為 `false`；設為 `true` 才會在**整個訂用帳戶**指派相應 initiative，兩者同時啟用會同時套用。需要依資料分級隔離時，請另行設計較窄範圍，不要假設兩個指派會自動區分資源。原則效果固定為 Audit 或 AuditIfNotExists；不建立受控識別、remediation 或角色指派。`55d1f543` 的範本效果為 AuditIfNotExists，並要求 `audit` 類別群組、停用 `allLogs`；既有 `allLogs` 或逐項啟用的診斷類別可能被判為不合規。該原則定義的預設效果是 DeployIfNotExists（DINE），但範本指派沒有 identity；此情境能否成功建立尚未確認。若要改用 DINE 或 Modify，須另加 assignment identity、location 及所需角色；`55d1f543` 的受控識別需要 Log Analytics Contributor。這些變更路徑未在租用戶實測。
+`assignNonSensitive` 與 `assignModerateSensitive` 預設為 `false`；設為 `true` 才會在**整個訂用帳戶**指派相應 initiative，兩者同時啟用會同時套用。需要依資料分級隔離時，請另行設計較窄範圍，不要假設兩個指派會自動區分資源。原則效果固定為 Audit 或 AuditIfNotExists；不建立受控識別、remediation 或角色指派。`55d1f543` 的範本效果為 AuditIfNotExists；在一個租用戶測試中，只啟用 Audit 類別的帳戶顯示合規，沒有診斷設定的帳戶不合規。合規結果不代表其他診斷類別也已啟用，應逐類確認。該原則定義的預設效果是 DeployIfNotExists（DINE），但範本指派沒有 identity；此情境能否成功建立尚未確認。若要改用 DINE 或 Modify，須另加 assignment identity、location 及所需角色；`55d1f543` 的受控識別需要 Log Analytics Contributor。這些變更路徑未在租用戶實測。
 
 中度機敏 initiative 的 approved tools 清單預設為空，會使有工具的 agent 顯示不合規；denied tools 清單預設為空，沒有封鎖效果。請先評估工具清單與適用性，避免把 Audit 結果誤認為已強制阻擋。
 
@@ -79,7 +80,7 @@ az deployment sub create \
 
 將 `assign*` 參數改回 `false` 只會略過該指派資源，不會移除先前建立的指派；如需移除，請按下方清理步驟確認並處理。
 
-Instant access（Preview）目前僅支援 West US 3 的 Foundry project，Azure Policy 也適用於 instant access。可在帳戶設定 `properties.instant.modelAllowList: []` 停用 instant access。**推論：**模型 SKU 原則只檢查 deployment，能否管到 instant access 尚未確認，不能假設它會封鎖 instant access。
+Instant access（Preview）目前僅支援 West US 3 的 Foundry project。文件指出 Azure Policy 可用來封鎖 instant access 的特定模型或供應者；這次只測了限制部署 SKU 的原則，GlobalStandard 部署被擋下時，未部署的模型仍可呼叫，不能據此推論其他原則的效果。可在帳戶設定 `properties.instant.modelAllowList: []` 停用 instant access；實測中設定不是立即生效。詳見[租用戶實測結果](platforms/azure/lab-results.md)。
 
 ### 清理
 

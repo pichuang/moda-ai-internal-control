@@ -1,6 +1,6 @@
 # Azure Policy 策略與自訂原則
 
-查證日：2026-12-23。範本未要求使用 Azure Policy；以下為技術輔助建議，未在任何租用戶部署或實測。內建原則依 [Azure Policy 公開定義](https://github.com/Azure/azure-policy/tree/f00a11f/built-in-policies)整理，使用前重新核對版本、參數、範圍及可用性。
+查證日：2026-12-25。範本未要求使用 Azure Policy；以下為技術輔助建議。已在租用戶測試個別原則行為，但不是本 repo 的一次匯入範本、initiative 或指派；實測定義與本 repo JSON 是否相同未知，這些內容仍未在租用戶部署或驗證。內建原則依 [Azure Policy 公開定義](https://github.com/Azure/azure-policy/tree/f00a11f/built-in-policies)整理，使用前重新核對版本、參數、範圍及可用性。實測條件與限制見[租用戶實測結果](lab-results.md)。
 
 可使用[訂用帳戶範本](../../README.md#一次匯入原則)一次建立兩個自訂原則與兩個 initiative。非機敏 initiative 包含 4 個內建原則；中度機敏 initiative 包含 21 個內建原則及 2 個自訂原則。工具與出站 Preview 原則也包含在中度機敏 initiative。
 
@@ -17,10 +17,10 @@ Microsoft.CognitiveServices.Data 模式的模型與工具原則，其豁免範�
 | 停用 AI Services 金鑰 | `71ef260a-8f18-47b7-abcb-62d0673d94dc` | 先 Audit，再評估 Deny。 |
 | 停用公用存取 | `47ba1dd7-28d9-4b07-a8d5-9813bed64e0c` | 預設為 Modify，會改寫新建與更新請求；未納入範本 initiative，避免指派時直接套用 Modify。 |
 | Private Link | `d6759c02-b87f-42b7-892e-71b3f471d782` | Audit，沒有 Deny 效果。 |
-| 診斷紀錄 | `1b4d1c4e-934c-4703-944c-27c82c06bebb` | 僅檢查是否有日誌設定，不證明類別啟用或傳到指定目的地。 |
+| 診斷紀錄 | `1b4d1c4e-934c-4703-944c-27c82c06bebb` | 僅檢查是否有日誌設定，不證明類別啟用或傳到指定目的地。實測中，只開 Audit 類別的一個帳戶顯示合規；合規不代表各類別都開啟。 |
 | 日誌送 Log Analytics | `55d1f543-d1b0-4811-9663-d6d0dbc6326d` | 範本指定 AuditIfNotExists；原則預設 categoryGroup 為 `audit`，`allLogs` 未啟用。原則定義預設 DeployIfNotExists；若改用該效果，須為指派新增受控識別、location 與 Log Analytics Contributor 角色。 |
-| 核准模型 | `aafe3651-cb78-4f68-9f81-e7e41509110f` | 發行者或資產 ID 任一符合即放行；僅允許特定模型時將發行者清單留空。 |
-| 禁止 Preview 模型 | `8791d062-ba96-4c34-b604-8538f7e30ca0` | 評估 `denyPreviewModels=true`。 |
+| 核准模型 | `aafe3651-cb78-4f68-9f81-e7e41509110f` | 發行者或資產 ID 任一符合即放行；僅允許特定模型時將發行者清單留空。租用戶實測拒絕未核准模型時回 HTTP 400 `InvalidResourceProperties`，不是 HTTP 403 `RequestDisallowedByPolicy`。 |
+| 禁止 Preview 模型 | `8791d062-ba96-4c34-b604-8538f7e30ca0` | 評估 `denyPreviewModels=true`。租用戶實測拒絕 Preview 模型時回 HTTP 400 `InvalidResourceProperties`，不是 HTTP 403 `RequestDisallowedByPolicy`。 |
 | 資源區域 | `e56962a6-4747-49cd-b67b-bf8b01975c4c` | 只管資源位置，不保證推論處理地點。 |
 | Storage 停用公用存取／共用金鑰 | `b2982f36-99f2-4db5-8eff-283140c09693`／`8c6a50c6-9ffd-4ae7-986f-5fa6111f9a54` | 公用存取 Deny 可能與資料集上傳對選定網路的需求衝突。 |
 | Cosmos DB 停用本機驗證／公用存取 | `5450f5bd-9c72-4390-a9c4-a7aba4edfdd2`／`797b37f7-06b8-444c-b1ad-fc62867f335a` | 檢查相依服務與連線方式。 |
@@ -50,7 +50,7 @@ az policy definition create \
   --params '@platforms/azure/policyDefinitions/Foundry/Deployment/AllowedDeploymentSkus/azurepolicy.parameters.json'
 ```
 
-預設允許 `Standard`、`ProvisionedManaged`，並以 Audit 起始；經評估接受 Data Zone 才加入相關 SKU。此原則不檢查模型身分。**推論：**Instant access 無須部署，SKU 原則可能無法涵蓋；尚未確認。Instant access 為 Preview，目前僅 West US 3 可用；Azure Policy 適用於 instant access，也可設定帳戶的 `properties.instant.modelAllowList: []` 關閉。
+預設允許 `Standard`、`ProvisionedManaged`，並以 Audit 起始；經評估接受 Data Zone 才加入相關 SKU。此原則不檢查模型身分。租用戶實測中，部署 SKU 原則擋下 GlobalStandard 部署，但未部署的模型仍可透過 instant access 呼叫。文件指出 Azure Policy 可用來封鎖 instant access 的特定模型或供應者；這次沒有測該類原則。將帳戶 `properties.instant.modelAllowList` 設為空清單可停用 instant access，但實測不是立即生效。不可將此結果外推為其他 Azure Policy 都無效。詳見[租用戶實測結果](lab-results.md)。
 
 停用 Foundry 公用存取（`Indexed`）：
 
@@ -64,6 +64,8 @@ az policy definition create \
   --params '@platforms/azure/policyDefinitions/Foundry/Network/DisablePublicNetwork/azurepolicy.parameters.json'
 ```
 
+租用戶實測中，Modify 原則會在既有帳戶重送 PUT 時改寫公用存取設定；沒有重送的既有帳戶不會僅因指派而自動改變，須另行執行補救工作。此為個別原則行為，不代表本 repo 的 Modify 設定已驗證。詳見[租用戶實測結果](lab-results.md)。
+
 完整原則、Portal 建立步驟與 CLI 指令分別見[部署 SKU 允許清單](policyDefinitions/Foundry/Deployment/AllowedDeploymentSkus/README.md)及[停用公用網路存取](policyDefinitions/Foundry/Network/DisablePublicNetwork/README.md)。規則與參數 JSON 由 `tools/build.py` 從完整的 `azurepolicy.json` 產生。
 
 ## Agent 與限制
@@ -72,7 +74,7 @@ az policy definition create \
 
 中度機敏 initiative 是訂用帳戶範圍，包含的區域、Storage、Cosmos DB、Key Vault、AI Search 及 Application Insights 原則會稽核範圍內所有符合條件的資源，不只 Foundry。`assign*` 參數由 `true` 改回 `false` 不會刪除先前的指派；需要移除時先確認目標及影響，再按 README 的清理指令辦理。
 
-Policy 無法取代資料分級、風險評估、人工核准、契約、教育訓練與系統指令或記憶審查。部署前須在測試範圍查證 alias、Audit 與 Deny，確認 Preview 區域支援及 Instant access 管控；未確認關閉 Instant access 的內建原則定義。Modify 等修正措施還須檢查身分、角色及既有資源 remediation。
+Policy 無法取代資料分級、風險評估、人工核准、契約、教育訓練與系統指令或記憶審查。部署前須在測試範圍查證 alias、Audit 與 Deny，確認 Preview 區域支援及 Instant access 管控；文件提及的 instant access 模型／供應者原則尚未實測。Modify 等修正措施還須檢查身分、角色及既有資源 remediation。
 
 ## 來源
 
