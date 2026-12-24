@@ -83,7 +83,7 @@ az deployment sub create \
 
 將 `assign*` 參數改回 `false` 只會略過該指派資源，不會移除先前建立的指派；如需移除，請按下方清理步驟確認並處理。
 
-Instant access（Preview）目前僅支援 West US 3 的 Foundry project。**文件、未測：**Azure Policy 可在訂用帳戶層級停用 instant access，也可限制特定模型或供應者。更新帳戶 `instant` 設定時，若省略 `routing` 或 `raiPolicyName`，兩者會重設；`modelAllowList` 會以新清單取代舊清單，不會合併，更新可最多花 15 分鐘才傳播至所有請求。單次實測中，限制部署 SKU 的原則擋下 GlobalStandard 部署時，未部署的模型仍可呼叫；這次沒有測其他原則對 instant access 的效果。設定帳戶 `properties.instant.modelAllowList: []` 可停用 instant access；單次觀察約 3 分 39 秒後取樣時已生效，不是固定生效時間。文件另指出 Auto（未部署的 model router）可在所有 model router 支援區域使用，不受 instant access 的 West US 3 限制；本 repo 未測。詳見[租用戶實測結果](platforms/azure/lab-results.md)、[Instant access 文件](https://learn.microsoft.com/azure/foundry/concepts/instant-models)及[模型路由原則文件](https://learn.microsoft.com/azure/foundry/how-to/model-router-policy#govern-auto)。
+Instant access（Preview）目前僅支援 West US 3 的 Foundry project。**文件、未測：**Azure Policy 可在訂用帳戶層級停用 instant access，也可限制特定模型或供應者。更新帳戶 `instant` 設定時，若省略 `routing` 或 `raiPolicyName`，兩者會重設；`modelAllowList` 會以新清單取代舊清單，不會合併。模型路由文件在 Auto 情境說明，設定變更最多可能需 15 分鐘才傳播至所有請求；是否同樣適用於一般 instant access，文件未明寫，本次也未測。單次實測中，限制部署 SKU 的原則擋下 GlobalStandard 部署時，未部署的模型仍可呼叫；這次沒有測其他原則對 instant access 的效果。設定帳戶 `properties.instant.modelAllowList: []` 可停用 instant access；單次觀察約 3 分 39 秒後取樣時已生效，不是固定生效時間。文件另指出 Auto（未部署的 model router）可在所有 model router 支援區域使用，不受 instant access 的 West US 3 限制；本 repo 未測。詳見[租用戶實測結果](platforms/azure/lab-results.md)、[Instant access 文件](https://learn.microsoft.com/azure/foundry/concepts/instant-models)及[模型路由原則文件](https://learn.microsoft.com/azure/foundry/how-to/model-router-policy#govern-auto)。
 
 ### 清理
 

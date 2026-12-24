@@ -11,7 +11,7 @@
 - **這次限制部署 SKU，擋不住 instant access。** GlobalStandard 部署被擋的同時，沒有部署的 `gpt-5-nano` 仍可呼叫，6 次全部成功。
 - **空的 `modelAllowList` 能關掉 instant access，但不是立即生效。** 單次觀察中，更新請求接受後約 36 秒仍可呼叫，約 3 分 39 秒起取樣時已關閉；這不是固定生效時間。
 - **兩個內建模型原則的錯誤碼和一般原則不同。** 擋下部署時回的是 HTTP 400 `InvalidResourceProperties`，不是常見的 HTTP 403 `RequestDisallowedByPolicy`。
-- **Modify 原則會改寫重送的 PUT，既有帳戶要靠補救工作。** 指派後約 16 分鐘，沒有重送也沒有補救的帳戶仍是 `Enabled`。
+- **Modify 原則會改寫重送的 PUT，既有帳戶要靠補救工作。** 指派後約 16 分鐘，沒有重送也沒有補救的帳戶仍是 `Enabled`。評估週期不改既有資源（文件、未測）。
 - **診斷紀錄顯示合規，不代表每一類都開了。** 只開 Audit 的一個帳戶也被判合規。
 
 ## Instant access
@@ -37,7 +37,7 @@ Instant access 讓使用者不必先建立部署就能呼叫模型。
 
 把模型加回清單後，約 6 分 51 秒恢復。時間都從設定請求被接受（HTTP 202）起算。這是 1 個帳戶、1 個模型、1 輪的單次觀察，不是固定的生效時間。
 
-**文件、未測：**Microsoft Learn 說，更新帳戶 `instant` 設定時，若省略 `routing` 或 `raiPolicyName`，這些欄位會重設；新的 `modelAllowList` 會取代舊清單，不會合併。設定變更最多可能需 15 分鐘才傳播到所有請求。這些更新行為未在本次實測。
+**文件、未測：**Microsoft Learn 說，更新帳戶 `instant` 設定時，若省略 `routing` 或 `raiPolicyName`，這些欄位會重設；新的 `modelAllowList` 會取代舊清單，不會合併。模型路由文件在 Auto 情境說明，設定變更最多可能需 15 分鐘才傳播至所有請求；是否同樣適用於一般 instant access，文件未明寫，本次也未測。
 
 被擋時的錯誤碼是 `deployment_disabled`，訊息是：
 
@@ -99,7 +99,7 @@ Instant access 讓使用者不必先建立部署就能呼叫模型。
 ## 建議
 
 1. 不要只靠限制部署 SKU 來管 instant access，要另外處理。
-2. 不需要 instant access 時，把 `modelAllowList` 設成空清單，並實際呼叫要管的模型確認已被擋下。建議等 15 分鐘再驗證，但這只是操作建議，不是保證；**文件、未測：**Microsoft Learn 說帳戶 `instant` 設定變更最多可能需 15 分鐘才傳播至所有請求，本次實測的停用時間較短，未驗證完整傳播時間。
+2. 不需要 instant access 時，把 `modelAllowList` 設成空清單，並實際呼叫要管的模型確認已被擋下。建議等 15 分鐘再驗證，但這只是操作建議，不是保證；模型路由文件在 Auto 情境說明，設定變更最多可能需 15 分鐘才傳播至所有請求；是否同樣適用於一般 instant access，文件未明寫，本次也未測。
 3. 告警與自動化流程同時處理 HTTP 403 `RequestDisallowedByPolicy`，以及 HTTP 400 `InvalidResourceProperties` 中提到原則的訊息。
 4. 指派 Modify 原則後，另外為沒有重送的既有帳戶建立補救工作。
 
