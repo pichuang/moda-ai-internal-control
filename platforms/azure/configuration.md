@@ -20,7 +20,7 @@
 | 儲存 | Agent standard setup 使用自備 Cosmos DB、Storage 及 AI Search；CMK 各自設定。Responses API 與 hosted agent 有各自的儲存例外及限制，須核對文件與實際架構。 |
 | 佐證與紀錄 | 診斷設定可送 Log Analytics，另確認稽核報告涵蓋範圍。實測中只開 Audit 類別的一個帳戶顯示合規；這不代表各類別都已啟用，須逐類檢查。完整任務與工具紀錄屬附表一參考事項；現有紀錄樣本不足以判定診斷紀錄是否含提示或回應全文，不可據此推論不會記錄全文。Tracing 及紀錄內容須依機敏程度保護。 |
 | 工具與外部服務 | 使用核准清單；Bing Grounding、Web Search 與 SharePoint Grounding 有公用端點或資料邊界考量，須逐項檢查，機敏情境宜先封鎖再評估。 |
-| 模型及部署 | 使用模型與部署類型原則作技術輔助；核准模型不等同於機關核准生成式 AI 服務。Instant access 使用 global quota 且不需模型部署。實測的部署 SKU 原則擋不住 instant access；將帳戶 `modelAllowList` 設為空清單可停用它，但需等待數分鐘，須另行驗證設定已生效。 |
+| 模型及部署 | 使用模型與部署類型原則作技術輔助；核准模型不等同於機關核准生成式 AI 服務。Instant access 使用 global quota 且不需模型部署。實測的部署 SKU 原則擋不住 instant access；將帳戶 `modelAllowList` 設為空清單可停用它。單次觀察中，更新請求接受後約 36 秒仍可呼叫，約 3 分 39 秒起取樣時已停用；這不是固定生效時間，須實際驗證設定是否生效。 |
 
 **推論：**APIM 的 LLM logging 僅涵蓋經過 APIM 的模型流量，不能單憑它證明已記錄所有 agent 工具執行；Responses API 支援範圍尚待確認。
 
@@ -33,7 +33,7 @@ MCP 直接工具的 `require_approval` 預設為 `always`；Toolbox 端點不強
 ## 限制
 
 - 公開文件在查證日的模型區域清單未列 Taiwan North；**推論：**該清單所涵蓋的部署，其處理不在台灣區域。未查限量或未公開供應；地理位置和跨境規範須另行確認。
-- Instant access 為 Preview，目前只支援 West US 3。實測中部署 SKU 原則未阻擋 instant access；設定帳戶 `properties.instant.modelAllowList: []` 可停用，但非即時生效。文件指出 Azure Policy 可封鎖特定模型或供應者，該類原則對 instant access 的效果未測，不能由 SKU 原則結果外推。診斷紀錄是否含提示或回應全文仍未有答案；實測範圍與限制見[租用戶實測結果](lab-results.md)。夥伴模型條款及稽核報告範圍亦尚未確認。
+- Instant access 為 Preview，目前只支援 West US 3。單次實測中，部署 SKU 原則未阻擋 instant access；設定帳戶 `properties.instant.modelAllowList: []` 後約 3 分 39 秒起取樣時已停用，這不是固定生效時間。**文件、未測：**Azure Policy 可在訂用帳戶層級停用 instant access，也可限制特定模型或供應者；更新帳戶 `instant` 設定時省略 `routing` 或 `raiPolicyName` 會重設這些欄位，`modelAllowList` 則以新清單取代舊清單。更新最多可能需 15 分鐘才傳播至所有請求。Auto（未部署的 model router）可在所有 model router 支援區域使用，不受 instant access 的 West US 3 限制。這些文件描述的原則與區域行為均未實測。診斷紀錄是否含提示或回應全文仍未有答案；實測範圍與限制見[租用戶實測結果](lab-results.md)。夥伴模型條款及稽核報告範圍亦尚未確認。
 - 範本沒有要求以 Azure Policy 落實控制；參考[原則策略](policy.md)前須評估營運影響。
 
 ## 來源

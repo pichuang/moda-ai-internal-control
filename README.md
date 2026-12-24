@@ -22,6 +22,7 @@ Azure 內容放在 `platforms/azure/`，參考 Azure/azure-policy 的分層目�
 - `templates/`：訂用帳戶層級 Bicep 與編譯後的 `azuredeploy.json`。
 - `tools/`：從完整自訂原則定義產生 CLI 匯入 JSON，並編譯 Bicep 範本。
 - `configuration.md`、`policy.md`：平台設定及原則說明。
+- `lab-results.md`：個別原則行為的租用戶實測結果與尚未解答的問題。
 
 ## 一次匯入原則
 
@@ -31,9 +32,11 @@ Azure 內容放在 `platforms/azure/`，參考 Azure/azure-policy 的分層目�
 
 部署需要訂用帳戶層級的原則定義、initiative、指派及部署寫入權限。最小內建角色可從 [`Resource Policy Contributor`](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/management-and-governance#resource-policy-contributor) 開始確認。先確認目標名稱沒有既有同名定義或指派，避免覆寫。
 
-只有在指派中度機敏 initiative 時，才須輸入 Log Analytics 工作區完整資源 ID。`allowedLocations`、`allowedPublishers`、`allowedAssetIds` 及 `permittedDestinations` 預設空陣列：空的原則模型清單會使模型不合規；空區域清單會使受管資源不合規；出站清單也需依實際需求填寫。這與帳戶的 `properties.instant.modelAllowList` 不同；實測中將後者設為空清單會停用 instant access，但需等待數分鐘才生效，詳見[租用戶實測結果](platforms/azure/lab-results.md)。
+只有在指派中度機敏 initiative 時，才須輸入 Log Analytics 工作區完整資源 ID。`allowedLocations`、`allowedPublishers`、`allowedAssetIds` 及 `permittedDestinations` 預設空陣列：空的原則模型清單會使模型不合規；空區域清單會使受管資源不合規；出站清單也需依實際需求填寫。這與帳戶的 `properties.instant.modelAllowList` 不同；單次實測中，更新請求接受後約 36 秒 instant access 仍可用，約 3 分 39 秒起取樣時已被停用，時間不是服務保證，詳見[租用戶實測結果](platforms/azure/lab-results.md)。
 
-`assignNonSensitive` 與 `assignModerateSensitive` 預設為 `false`；設為 `true` 才會在**整個訂用帳戶**指派相應 initiative，兩者同時啟用會同時套用。需要依資料分級隔離時，請另行設計較窄範圍，不要假設兩個指派會自動區分資源。原則效果固定為 Audit 或 AuditIfNotExists；不建立受控識別、remediation 或角色指派。`55d1f543` 的範本效果為 AuditIfNotExists；在一個租用戶測試中，只啟用 Audit 類別的帳戶顯示合規，沒有診斷設定的帳戶不合規。合規結果不代表其他診斷類別也已啟用，應逐類確認。該原則定義的預設效果是 DeployIfNotExists（DINE），但範本指派沒有 identity；此情境能否成功建立尚未確認。若要改用 DINE 或 Modify，須另加 assignment identity、location 及所需角色；`55d1f543` 的受控識別需要 Log Analytics Contributor。這些變更路徑未在租用戶實測。
+`assignNonSensitive` 與 `assignModerateSensitive` 預設為 `false`；設為 `true` 才會在**整個訂用帳戶**指派相應 initiative，兩者同時啟用會同時套用。需要依資料分級隔離時，請另行設計較窄範圍，不要假設兩個指派會自動區分資源。原則效果固定為 Audit 或 AuditIfNotExists；不建立受控識別、remediation 或角色指派。`55d1f543` 的範本效果為 AuditIfNotExists，要求啟用 `audit` 類別群組並停用 `allLogs`；既有資源若啟用 `allLogs` 或個別診斷類別，可能被判為不合規。該原則定義的預設效果是 DeployIfNotExists（DINE），但範本指派沒有 identity；此情境能否成功建立尚未確認。若要改用 DINE 或 Modify，須另加 assignment identity、location 及所需角色；`55d1f543` 的受控識別需要 Log Analytics Contributor。這些變更路徑未在租用戶實測。
+
+實測曾觀察到只啟用 Audit 類別的帳戶顯示診斷設定合規，沒有診斷設定的帳戶則不合規；實測原文未記載使用哪個內建定義，因此不能將此結果歸因於 `55d1f543` 或其他特定定義。合規也不代表其他診斷類別已啟用，應逐類確認。詳見[租用戶實測結果](platforms/azure/lab-results.md)。
 
 中度機敏 initiative 的 approved tools 清單預設為空，會使有工具的 agent 顯示不合規；denied tools 清單預設為空，沒有封鎖效果。請先評估工具清單與適用性，避免把 Audit 結果誤認為已強制阻擋。
 
@@ -80,7 +83,7 @@ az deployment sub create \
 
 將 `assign*` 參數改回 `false` 只會略過該指派資源，不會移除先前建立的指派；如需移除，請按下方清理步驟確認並處理。
 
-Instant access（Preview）目前僅支援 West US 3 的 Foundry project。文件指出 Azure Policy 可用來封鎖 instant access 的特定模型或供應者；這次只測了限制部署 SKU 的原則，GlobalStandard 部署被擋下時，未部署的模型仍可呼叫，不能據此推論其他原則的效果。可在帳戶設定 `properties.instant.modelAllowList: []` 停用 instant access；實測中設定不是立即生效。詳見[租用戶實測結果](platforms/azure/lab-results.md)。
+Instant access（Preview）目前僅支援 West US 3 的 Foundry project。**文件、未測：**Azure Policy 可在訂用帳戶層級停用 instant access，也可限制特定模型或供應者。更新帳戶 `instant` 設定時，若省略 `routing` 或 `raiPolicyName`，兩者會重設；`modelAllowList` 會以新清單取代舊清單，不會合併，更新可最多花 15 分鐘才傳播至所有請求。單次實測中，限制部署 SKU 的原則擋下 GlobalStandard 部署時，未部署的模型仍可呼叫；這次沒有測其他原則對 instant access 的效果。設定帳戶 `properties.instant.modelAllowList: []` 可停用 instant access；單次觀察約 3 分 39 秒後取樣時已生效，不是固定生效時間。文件另指出 Auto（未部署的 model router）可在所有 model router 支援區域使用，不受 instant access 的 West US 3 限制；本 repo 未測。詳見[租用戶實測結果](platforms/azure/lab-results.md)、[Instant access 文件](https://learn.microsoft.com/azure/foundry/concepts/instant-models)及[模型路由原則文件](https://learn.microsoft.com/azure/foundry/how-to/model-router-policy#govern-auto)。
 
 ### 清理
 

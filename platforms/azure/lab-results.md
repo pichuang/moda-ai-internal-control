@@ -1,6 +1,6 @@
 # 實測：用 Azure Policy 管 Microsoft Foundry，哪些擋得住，哪些會漏
 
-只看部署 SKU 的自訂原則，在這次測試中擋不住 Foundry 的 instant access。把帳戶的 `modelAllowList` 設成空清單可以關掉它，但要等幾分鐘。
+只看部署 SKU 的自訂原則，在這次測試中擋不住 Foundry 的 instant access。單次觀察中，把帳戶的 `modelAllowList` 設成空清單後，約 3 分 39 秒起取樣時 instant access 已停用；這不是固定生效時間。
 
 以下是 2026 年 12 月 24 日到 25 日在 West US 3 測試環境的結果，全部使用假資料。除非另外標明「文件」「推論」或「預評估」，都是實測。
 
@@ -9,9 +9,9 @@
 ## 重點
 
 - **這次限制部署 SKU，擋不住 instant access。** GlobalStandard 部署被擋的同時，沒有部署的 `gpt-5-nano` 仍可呼叫，6 次全部成功。
-- **空的 `modelAllowList` 能關掉 instant access，但不是立即生效。** 這次在改完後約 36 秒到 3 分 39 秒之間關閉。
+- **空的 `modelAllowList` 能關掉 instant access，但不是立即生效。** 單次觀察中，更新請求接受後約 36 秒仍可呼叫，約 3 分 39 秒起取樣時已關閉；這不是固定生效時間。
 - **兩個內建模型原則的錯誤碼和一般原則不同。** 擋下部署時回的是 HTTP 400 `InvalidResourceProperties`，不是常見的 HTTP 403 `RequestDisallowedByPolicy`。
-- **Modify 原則會改寫重送的 PUT，既有帳戶要靠補救工作。** 指派後約 16 分鐘，沒有重送也沒有補救的帳戶仍是 `Enabled`。微軟文件說，使用 Modify 的評估週期不會改動既有資源（文件）。
+- **Modify 原則會改寫重送的 PUT，既有帳戶要靠補救工作。** 指派後約 16 分鐘，沒有重送也沒有補救的帳戶仍是 `Enabled`。
 - **診斷紀錄顯示合規，不代表每一類都開了。** 只開 Audit 的一個帳戶也被判合規。
 
 ## Instant access
@@ -26,7 +26,7 @@ Instant access 讓使用者不必先建立部署就能呼叫模型。
 - 這段期間用 Responses API 呼叫沒有部署的 `gpt-5-nano`，6 次都是 HTTP 200。
 - 可能的原因是 instant access 沒有建立部署，原則沒有 SKU 可以檢查（推論）。
 
-這個結果只適用於「限制部署 SKU」，而且只測了一個專案。微軟文件說 Azure Policy 對 instant access 同樣適用，寫的是「封鎖特定模型或供應商」。那是另一種原則，這次沒有測它對 instant access 的效果，兩者不能互相推論。
+這個結果只適用於「限制部署 SKU」，而且只測了一個專案。**文件、未測：**Microsoft Learn 說 Azure Policy 可限制 instant access 的特定模型或供應者，也可在訂用帳戶層級完全停用 instant access。這次沒有測該類原則對 instant access 的效果，不能由 SKU 原則結果推論。文件另指出 Auto（未部署的 model router）可在所有 model router 支援區域使用，不受 instant access 僅限 West US 3 的限制。
 
 ### 空清單可以關掉
 
@@ -35,7 +35,9 @@ Instant access 讓使用者不必先建立部署就能呼叫模型。
 | 約 36 秒 | 仍可呼叫 | 正常 |
 | 約 3 分 39 秒起，連續 6 次取樣 | HTTP 404 | 正常 |
 
-把模型加回清單後，約 6 分 51 秒恢復。時間都從設定請求被接受（HTTP 202）起算。這是 1 個帳戶、1 個模型、1 輪的結果，不是固定的生效時間。
+把模型加回清單後，約 6 分 51 秒恢復。時間都從設定請求被接受（HTTP 202）起算。這是 1 個帳戶、1 個模型、1 輪的單次觀察，不是固定的生效時間。
+
+**文件、未測：**Microsoft Learn 說，更新帳戶 `instant` 設定時，若省略 `routing` 或 `raiPolicyName`，這些欄位會重設；新的 `modelAllowList` 會取代舊清單，不會合併。設定變更最多可能需 15 分鐘才傳播到所有請求。這些更新行為未在本次實測。
 
 被擋時的錯誤碼是 `deployment_disabled`，訊息是：
 
@@ -53,25 +55,23 @@ Instant access 讓使用者不必先建立部署就能呼叫模型。
 | Foundry model deployments should only use approved models | 只准 `gpt-5.1` | 擋下 `gpt-5-mini` |
 | Foundry model deployments should meet eligibility requirements | 不准 Preview 模型 | 擋下 Preview 版的 `gpt-chat-latest` |
 
-指派原則之前，兩個模型都能正常部署。指派之後都回 HTTP 400 `InvalidResourceProperties`，活動記錄的訊息寫明不符合哪一個原則指派與原因。
+指派原則之前，兩個模型都能正常部署。指派之後都回 HTTP 400 `InvalidResourceProperties`，活動記錄的訊息寫明不符合哪一個原則指派與原因。每個內建原則各只拒絕過一次，且沒有在原則生效期間確認核准的模型仍可部署。
 
 如果自動化流程或告警只找 `RequestDisallowedByPolicy`，會漏掉這類拒絕（推論）。
-
-限制：兩項各只擋過一次，也沒有在原則生效期間確認核准的模型仍能部署。
 
 ## 公用網路存取
 
 - 自訂的 Deny 原則會擋下公用存取開啟的帳戶，停用的可以建立。
 - 對既有帳戶重送 PUT 時，內建的 Modify 原則會把「開啟」改寫成「停用」，請求本身仍然成功。
 - 對另一個沒有重送的帳戶執行補救工作後，公用存取改成停用。
-- 指派後約 16 分鐘，沒有重送也沒有補救的對照帳戶仍是 `Enabled`。
-- 使用 Modify 的評估週期不會改動既有資源，只會標成不合規（文件）。這一點沒有實測。
+- 指派後約 16 分鐘，沒有重送也沒有補救的對照帳戶仍是 `Enabled`。這是實測觀察。
+- **文件、未測：**使用 Modify 的評估週期不會改動既有資源，而會將其標為不合規，供後續補救。這一點沒有實測。
 - 把指派改成 Disabled 後，請求不再被改寫。
 
 ## 合規結果怎麼看
 
 - **部署 SKU**：同一個自訂定義，分別建立稽核與拒絕兩個指派。稽核指派的結果是 Standard 部署合規，GlobalStandard 部署不合規。
-- **診斷紀錄**：只開 Audit 類別的一個帳戶被判合規，完全沒有診斷設定的不合規。需要特定類別時，要另外檢查。
+- **診斷紀錄**：只開 Audit 類別的一個帳戶被判合規，完全沒有診斷設定的不合規。實測原文未記載使用哪個內建定義；此合規結果不代表各類別都已啟用，需要特定類別時要另外檢查。
 - **客戶自控金鑰**：內建原則的預設排除清單含 `AIServices` 類型（文件）。清空排除清單後，使用平台管理金鑰的帳戶會變成不合規。用預設值時沒有出現合規結果，無法單靠掃描分辨是「被排除」還是「沒評估到」。
 - **停用金鑰驗證**：已停用的帳戶顯示合規。沒有測不合規的情況。
 
@@ -99,7 +99,7 @@ Instant access 讓使用者不必先建立部署就能呼叫模型。
 ## 建議
 
 1. 不要只靠限制部署 SKU 來管 instant access，要另外處理。
-2. 不需要 instant access 時，把 `modelAllowList` 設成空清單。建議等 15 分鐘，再實際呼叫自己要管的模型，確認已被擋下。15 分鐘是操作建議，不是保證；微軟文件只在[模型路由的 Auto 情境](https://learn.microsoft.com/azure/foundry/how-to/model-router-policy#govern-auto)提到這個上限。
+2. 不需要 instant access 時，把 `modelAllowList` 設成空清單，並實際呼叫要管的模型確認已被擋下。建議等 15 分鐘再驗證，但這只是操作建議，不是保證；**文件、未測：**Microsoft Learn 說帳戶 `instant` 設定變更最多可能需 15 分鐘才傳播至所有請求，本次實測的停用時間較短，未驗證完整傳播時間。
 3. 告警與自動化流程同時處理 HTTP 403 `RequestDisallowedByPolicy`，以及 HTTP 400 `InvalidResourceProperties` 中提到原則的訊息。
 4. 指派 Modify 原則後，另外為沒有重送的既有帳戶建立補救工作。
 
@@ -112,6 +112,7 @@ Instant access 讓使用者不必先建立部署就能呼叫模型。
 ## 參考文件
 
 - [Instant access](https://learn.microsoft.com/azure/foundry/concepts/instant-models)
+- [模型路由原則與傳播時間](https://learn.microsoft.com/azure/foundry/how-to/model-router-policy#govern-auto)
 - [模型部署原則](https://learn.microsoft.com/azure/foundry/how-to/model-deployment-policy)
 - [模型路由原則](https://learn.microsoft.com/azure/foundry/how-to/model-router-policy)
 - [診斷紀錄](https://learn.microsoft.com/azure/foundry/how-to/diagnostic-logging)
