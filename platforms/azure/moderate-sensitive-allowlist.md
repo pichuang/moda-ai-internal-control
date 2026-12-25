@@ -1,12 +1,12 @@
 # 中度機敏允許清單
 
-要在日本東部使用區域型處理，可從下表選擇 Azure OpenAI 的 `Standard` 或區域型預留容量 `ProvisionedManaged`。本專案的 Azure Policy 清單用於稽核；資料分級、儲存與處理地點、契約和佐證仍由機關確認。[中度機敏操作指南](user-guide.md#中度機敏)
+要在日本東部使用區域型處理，可從下表選擇 Azure OpenAI 的 `Standard` 或區域型預留容量 `ProvisionedManaged`。符合這份清單，只代表通過對應的 Azure Policy 稽核；資料分級、儲存與處理地點、契約和佐證仍須由機關確認。[中度機敏操作指南](user-guide.md#中度機敏)
 
 查詢日期：2026-12-25。部署前請再查 Microsoft Learn，並自行確認訂用帳戶的[配額與區域容量][quota]。
 
 | 項目 | 預設值 | 白話說明 |
 | --- | --- | --- |
-| 資源區域 `allowedLocations` | `japaneast`（日本東部） | 用這份清單稽核資源建在哪裡；提示與回應的處理地點則由模型部署類型決定。 |
+| 資源區域 `allowedLocations` | `japaneast`（日本東部） | 檢查資源建在哪裡，不檢查模型的處理地點；提示與回應在哪裡處理，由部署類型決定。 |
 | 模型發行者 `allowedPublishers` | `Microsoft`、`OpenAI`、`microsoft`、`openai` | 依模型卡上的名稱填寫，包含大小寫。預設未另外核准個別模型的資產 ID。 |
 | 模型部署類型 | `Standard`、`ProvisionedManaged` | `Standard` 是區域型按用量計費；`ProvisionedManaged` 是區域型預留容量。兩種類型的提示與回應都在指定的 Azure 地理區處理。[部署類型][deployment-types] |
 

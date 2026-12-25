@@ -1,6 +1,6 @@
 # Azure 操作指南：非機敏與中度機敏
 
-依[數位發展部範本][moda]選定資料分級與使用環境，再用 Azure Policy 的內建原則稽核區域、模型和存取設定，並在入口網站查看需要處理的項目。這份範本只稽核，不會修改設定或阻擋部署；機關仍須自行確認是否符合內控要求。
+依[數位發展部範本][moda]選定資料分級與使用環境，再用 Azure Policy 稽核區域、模型和存取設定，並在入口網站查看需要處理的項目。這份 Azure 範本只稽核，不會修改設定或阻擋部署。檢查全部通過，也不代表機關已符合數位發展部範本；其他要求仍須由機關確認。
 
 ## 先判斷資料等級
 
@@ -54,7 +54,7 @@
 
 - **從日本東部選擇支援的模型**：兩級的 `allowedLocations` 預設都是 `japaneast`。若機關指定其他區域，先查 Foundry 的[專案區域清單][foundry-regions]和 [Azure 直售模型區域表][model-regions]；兩表目前都未列出台灣北部。
 - **用部署類型選擇處理範圍**：若提示與回應須在指定的 Azure 地理區內處理，請選 `Standard` 或 `ProvisionedManaged`。`GlobalStandard` 可能將請求送往模型有部署的其他地理區。`allowedLocations` 只檢查資源位置；使用機關可控之開放環境時，仍須在契約載明儲存與處理地點，若要求資料留台也須另行確認。[範本第七點][moda]、[部署類型][deployment-types]
-- **評估 Claude 時先查支援區域與託管條款**：日本東部未提供 Claude，兩級的發行者預設也未納入 Anthropic。在支援區域使用的 `GlobalStandard` 或部分型號的 `DataZoneStandard`（美國），仍不符合中度機敏的部署類型檢查。[Claude 可用區域][claude-regions]、[Claude 部署類型][claude-types]
+- **評估 Claude 時先查支援區域與託管條款**：日本東部未提供 Claude，兩級的發行者預設也未納入 Anthropic，所以 `approvedModels` 會列為不符合。在支援區域使用的 `GlobalStandard` 或部分型號的 `DataZoneStandard`（美國），也不符合中度機敏的部署類型檢查。使用前先確認實際處理地點、託管方式與 Anthropic 的條款。[Claude 可用區域][claude-regions]、[Claude 部署類型][claude-types]
 
 日本東部可用的模型、版本與退役日期見[中度機敏允許清單](moderate-sensitive-allowlist.md)；契約注意事項見[區域與模型怎麼選](configuration.md#區域與模型怎麼選)。
 
@@ -192,7 +192,7 @@ az policy assignment delete --subscription "$SUBSCRIPTION" \
   --scope "/subscriptions/$SUBSCRIPTION" --name "$ASSIGNMENT"
 ```
 
-若曾用舊版範本，重新部署會以新版名稱建立指派，舊指派仍會留在原處。確認新版運作後，依實際的指派資源名稱刪除不再需要的舊指派，避免同一組原則重複稽核。
+若曾用舊版範本，重新部署會以新版名稱建立指派，舊指派 `ai-nonsensitive` 或 `ai-moderate-sensitive` 仍會留在原處。確認新版運作後，把 `ASSIGNMENT` 換成舊名稱，再執行上面的刪除指令，避免同一組原則重複稽核。
 
 把參數改回 `false` 再部署一次**不會**停止檢查，因為部署不會刪除已存在的項目。[部署模式][incremental] 刪除指派也不會還原你改過的模型、網路或紀錄設定。要連原則定義一起移除，見[完整清理](templates/README.md#完整清理)。
 
