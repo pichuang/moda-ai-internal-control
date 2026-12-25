@@ -35,6 +35,8 @@
 | `modelEligibility`：是否用了預覽版模型 | 改用正式版（GA）模型。[模型原則][model-policy] |
 | `allowedLocations`：資源是否放在核准區域 | 若要加進清單，先取得機關核准；否則依資源支援的方式移轉或在核准區域重建。[區域清單的限制](templates/README.md#區域清單管不到什麼) |
 
+部署類型、模型版本與退役日期見[非機敏允許清單](non-sensitive-allowlist.md)。選用 Global 或 Data Zone 部署前，請確認機關核准的處理範圍。
+
 ## 中度機敏
 
 ### 怎樣才符合
@@ -52,11 +54,10 @@
 
 ### 先看區域與模型限制
 
-- **從日本東部選擇支援的模型**：兩級的 `allowedLocations` 預設都是 `japaneast`。若機關指定其他區域，先查 Foundry 的[專案區域清單][foundry-regions]和 [Azure 直售模型區域表][model-regions]；兩表目前都未列出台灣北部。
+- **從日本東部選擇支援的模型**：兩級的 `allowedLocations` 預設都是 `japaneast`。若機關指定其他區域，先查 Foundry 的[專案區域清單][foundry-regions]和 [Azure 直售模型區域表][model-regions]。
 - **用部署類型選擇處理範圍**：若提示與回應須在指定的 Azure 地理區內處理，請選 `Standard` 或 `ProvisionedManaged`。`GlobalStandard` 可能將請求送往模型有部署的其他地理區。`allowedLocations` 只檢查資源位置；使用機關可控之開放環境時，仍須在契約載明儲存與處理地點，若要求資料留台也須另行確認。[範本第七點][moda]、[部署類型][deployment-types]
-- **評估 Claude 時先查支援區域與託管條款**：日本東部未提供 Claude，兩級的發行者預設也未納入 Anthropic，所以 `approvedModels` 會列為不符合。在支援區域使用的 `GlobalStandard` 或部分型號的 `DataZoneStandard`（美國），也不符合中度機敏的部署類型檢查。使用前先確認實際處理地點、託管方式與 Anthropic 的條款。[Claude 可用區域][claude-regions]、[Claude 部署類型][claude-types]
 
-日本東部可用的模型、版本與退役日期見[中度機敏允許清單](moderate-sensitive-allowlist.md)；契約注意事項見[區域與模型怎麼選](configuration.md#區域與模型怎麼選)。
+日本東部及美國區域的模型版本與退役日期見[中度機敏允許清單](moderate-sensitive-allowlist.md)。選用美國區域前，須先取得機關對境外處理的核准；契約注意事項見[區域與模型怎麼選](configuration.md#區域與模型怎麼選)。
 
 ### 在 Azure 怎麼做
 
@@ -208,8 +209,6 @@ az policy assignment delete --subscription "$SUBSCRIPTION" \
 [deploy-button]: https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deploy-to-azure-button
 [cloud-shell]: https://learn.microsoft.com/en-us/azure/cloud-shell/get-started/ephemeral
 [role]: https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/management-and-governance#resource-policy-contributor
-[claude-regions]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-from-partners#region-availability-by-deployment-type
-[claude-types]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/claude-models#deployment-types-and-regions
 [model-policy]: https://learn.microsoft.com/en-us/azure/foundry/how-to/model-deployment-policy
 [local-auth]: https://learn.microsoft.com/en-us/azure/ai-services/disable-local-auth
 [logging]: https://learn.microsoft.com/en-us/azure/foundry/how-to/diagnostic-logging

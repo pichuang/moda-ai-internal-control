@@ -38,7 +38,7 @@
 ["Microsoft","OpenAI","microsoft","openai"]
 ```
 
-要移除某個廠商，兩種寫法都要刪。預設不含 Anthropic，因為 [Claude](../configuration.md#claude) 未在日本東部提供，部署類型也不符合中度機敏預設檢查。
+要移除某個廠商，兩種寫法都要刪。
 
 ### 只核准特定模型
 

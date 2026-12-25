@@ -21,20 +21,13 @@
 | 區域 | 能不能用 Foundry | 有沒有符合中度預設檢查的部署類型 |
 | --- | --- | --- |
 | `japaneast`（日本東部，預設） | 可以 | 有，例如 `gpt-5.4` 的 `ProvisionedManaged`、`gpt-4o`（`2024-11-20`）的 `Standard`。完整版本與退役日期見[允許清單](moderate-sensitive-allowlist.md#日本東部有哪些模型) |
-| `taiwannorth`（台灣北部） | 未列在[專案區域清單][foundry-regions]或模型區域表 | 模型區域表未列出台灣北部。 |
 | `japanwest`（日本西部） | 未列在[專案區域清單][foundry-regions]，但[模型區域表][azure-model-regions]和 [Agent Service 區域表][agent-regions]有列。選用前請先確認能否建立專案。 | 模型區域表只列 Global 或 Data Zone 類型，例如 `Phi-4` 的 `GlobalStandard`。 |
 
-上表以**日本東部**作為起點：三區中只有這裡列出符合中度機敏預設部署類型檢查的模型。部署前請確認訂用帳戶配額、區域容量及機關核准的儲存與處理地點。這組預設不是資料留台方案；若要求資料留台，須另選能滿足該要求的使用環境。
+以**日本東部**作為起點，部署前請確認訂用帳戶配額、區域容量及機關核准的儲存與處理地點。這組預設不是資料留台方案；若要求資料留台，須另選能滿足該要求的使用環境。
 
-### Claude
+日本東部與美國 7 區的模型版本、部署類型與退役日期，請按資料分級查[非機敏允許清單](non-sensitive-allowlist.md)或[中度機敏允許清單](moderate-sensitive-allowlist.md)。
 
-[Claude 是 Anthropic 銷售和營運的第三方模型][claude-privacy]。請先依區域、部署類型和託管方式評估：
-
-- **區域**：可選部分美國區域或瑞典中部；日本東部未提供，因此兩級的發行者預設未納入 Anthropic。[可用區域][partner-regions]
-- **部署類型**：所有型號都有 `GlobalStandard`；部分託管在 Azure 的型號另有美國的 `DataZoneStandard`。兩種都不符合中度機敏的預設檢查。[部署類型][claude-types]
-- **託管方式**：選 Hosted on Azure，提示與輸出留在 Azure；選 Hosted on Anthropic infrastructure，可能在 Azure 以外處理。兩種都適用 Anthropic 的條款，並由 Anthropic 擔任獨立的資料處理者。[資料與隱私][claude-privacy]
-
-非機敏資料可以使用開放環境，範本也沒有依廠商禁止模型。中度機敏資料要先確認處理地點、不用於訓練、不提供第三人、保存與刪除方式都能寫進契約並查證；做不到就不要使用。[範本第七、八點][moda]
+非機敏資料可以使用開放環境，數發部範本沒有依廠商禁止模型。若使用第三方模型，請先確認託管方式、處理地點與適用條款。中度機敏資料要先確認處理地點、不用於訓練、不提供第三人、保存與刪除方式都能寫進契約並查證；做不到就不要使用。[範本第七、八點][moda]
 
 ## 中度機敏檢查清單
 
@@ -66,9 +59,6 @@ Azure Policy 顯示「符合」後，機關仍要逐項確認下列設定、實�
 [agent-regions]: https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/limits-quotas-regions#supported-regions
 [deployment-types]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types#deployment-type-comparison
 [azure-model-regions]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability?tabs=az-apac
-[partner-regions]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-from-partners#region-availability-by-deployment-type
-[claude-privacy]: https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/claude-models/data-privacy
-[claude-types]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/claude-models#deployment-types-and-regions
 [sku-rule]: policyDefinitions/Foundry/Deployment/AllowedDeploymentSkus/azurepolicy.json
 [local-auth]: https://learn.microsoft.com/en-us/azure/ai-services/disable-local-auth
 [private-link]: https://learn.microsoft.com/en-us/azure/foundry/how-to/configure-private-link

@@ -25,12 +25,13 @@
 | `allowedLocations` | `japaneast`（日本東部） | 兩級共用的資源區域檢查；只檢查資源位置，不限制模型的處理地點 |
 | `allowedPublishers` | `Microsoft`、`OpenAI`、`microsoft`、`openai` | 檢查模型的發行者是否在核准清單 |
 
-需要區域型處理時，可從[日本東部支援的模型](platforms/azure/moderate-sensitive-allowlist.md#日本東部有哪些模型)選擇 `Standard` 或區域型預留容量 `ProvisionedManaged`，並確認處理地點及配額。清單的起始值仍須由機關核准。台灣北部未列在 Microsoft 公開的 Foundry 專案與模型區域表；Claude 未在日本東部提供，部署類型也不符合中度機敏預設檢查，因此發行者清單未納入 Anthropic。詳見[區域與模型怎麼選](platforms/azure/configuration.md#區域與模型怎麼選)與[參數表](platforms/azure/templates/README.md#參數表)。
+可用的模型依資料分級查[非機敏允許清單](platforms/azure/non-sensitive-allowlist.md)或[中度機敏允許清單](platforms/azure/moderate-sensitive-allowlist.md)，兩份都含日本東部與美國區域。需要區域型處理時，選擇 `Standard` 或區域型預留容量 `ProvisionedManaged`，並確認處理地點及配額。清單的起始值仍須由機關核准。詳見[區域與模型怎麼選](platforms/azure/configuration.md#區域與模型怎麼選)與[參數表](platforms/azure/templates/README.md#參數表)。
 
 ## 其他文件
 
 - [範本分析](docs/template-analysis.md)：範本對資料、環境和治理的要求。
-- [中度機敏允許清單](platforms/azure/moderate-sensitive-allowlist.md)：預設的區域、發行者、部署類型，以及日本東部可用的區域型模型版本。
+- [非機敏允許清單](platforms/azure/non-sensitive-allowlist.md)：日本東部與美國 7 區的模型、部署類型和退役日期。
+- [中度機敏允許清單](platforms/azure/moderate-sensitive-allowlist.md)：日本東部與美國 7 區的區域型模型版本和退役日期。
 - [Foundry 設定清單](platforms/azure/configuration.md)：區域、模型，以及要由人確認的事。
 - [Azure Policy 說明](platforms/azure/policy.md)：每條原則的用途與限制，給維護者看。
 - [測試紀錄](platforms/azure/lab-results.md)：個別原則的測試方法與結果。
