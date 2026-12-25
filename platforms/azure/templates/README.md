@@ -8,7 +8,7 @@
 
 | 參數 | 白話說明 | 預設值 | 怎麼填 |
 | --- | --- | --- | --- |
-| `assignNonSensitive` | 開始檢查**低度機敏（非機敏）** | `false` | 要檢查就填 `true` |
+| `assignNonSensitive` | 開始檢查**非機敏** | `false` | 要檢查就填 `true` |
 | `assignModerateSensitive` | 開始檢查**中度機敏** | `false` | 要檢查就填 `true`，並填 `logAnalyticsResourceId` |
 | `logAnalyticsResourceId` | 紀錄應該送到哪個 Log Analytics 工作區。只用於中度機敏 | 空白 | 工作區「屬性」裡的資源 ID，不是工作區 ID。填了不會自動幫你開啟紀錄 |
 | `allowedLocations` | 兩級都用這份清單檢查資源位置，只列出不符合的資源，不阻擋部署 | `["japaneast"]`（日本東部） | 保留預設，或填入機關核准的[區域代碼][regions] |
