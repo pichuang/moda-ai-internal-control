@@ -1,6 +1,6 @@
 # Azure 操作指南：非機敏與中度機敏
 
-照這份指南做兩件事：先滿足[數位發展部範本][moda]對資料與環境的要求，再讓 Azure 自動檢查相關設定。Azure 的檢查只列出問題，不會改設定、擋使用者，也不代表機關已經符合範本。
+依[數位發展部範本][moda]選定資料分級與使用環境，再用 Azure Policy 的內建原則稽核區域、模型和存取設定，並在入口網站查看需要處理的項目。這份範本只稽核，不會修改設定或阻擋部署；機關仍須自行確認是否符合內控要求。
 
 ## 先判斷資料等級
 
@@ -29,8 +29,8 @@
 
 | 檢查項目 | 出現「不符合」時怎麼修 |
 | --- | --- |
-| `disableKeys`：是否還能用金鑰登入 | 先把程式改用 Microsoft Entra ID 登入，確認可用後再停用金鑰。[停用金鑰][local-auth] |
-| `diagnosticLogs`：是否有診斷設定 | 在 Foundry 資源的「診斷設定」新增一筆，選擇要保存的紀錄和位置。這條原則不檢查紀錄是否真的送達。[診斷紀錄][logging] |
+| `disableKeys`：是否已停用金鑰驗證 | 將程式切換至 Microsoft Entra ID，確認可以呼叫模型後，再停用資源金鑰。[停用金鑰][local-auth] |
+| `diagnosticLogs`：是否有診斷設定 | 在 Foundry 資源的「診斷設定」選擇要保存的紀錄與目的地，再到目的地確認紀錄送達；這條原則只檢查有無診斷設定。[診斷紀錄][logging] |
 | `approvedModels`：模型是否在核准清單 | 改用核准的模型；若機關已核准這個模型，就把它加進清單。[參數說明](templates/README.md#參數表) |
 | `modelEligibility`：是否用了預覽版模型 | 改用正式版（GA）模型。[模型原則][model-policy] |
 | `allowedLocations`：資源是否放在核准區域 | 若要加進清單，先取得機關核准；否則依資源支援的方式移轉或在核准區域重建。[區域清單的限制](templates/README.md#區域清單管不到什麼) |
@@ -44,17 +44,17 @@
 | 範本要求 | 你要做什麼 | Azure 會幫你查什麼 |
 | --- | --- | --- |
 | **管得到帳號和資料流向** | 列出誰能使用、誰能改設定；只開放核准的網路；列出資料會送到哪些服務。 | 金鑰登入、公用網路、私人連線、資源區域、Agent 工具與對外連線 |
-| **資料有加密** | 不走專線或 VPN 時，傳輸和儲存都要加密。 | 不檢查，請自行確認 |
-| **契約寫清楚** | 寫明儲存與處理地點、不得用於訓練或提供第三人、保存多久、怎麼刪除。 | 不檢查，請自行確認 |
+| **資料有加密** | 不走專線或 VPN 時，傳輸和儲存都要加密。 | 由機關確認加密方式；此範本未納入加密稽核 |
+| **契約寫清楚** | 寫明儲存與處理地點、不得用於訓練或提供第三人、保存多久、怎麼刪除。 | 由機關核對契約；Azure Policy 稽核的是資源設定 |
 | **拿得到證據** | 取得服務報告、稽核報告或存取紀錄，並確認紀錄真的有進來。 | 紀錄是否送到指定的 Log Analytics 工作區 |
 
 [非機敏](#非機敏)的第 2 至 4 項也要做。涉及個資時，先按機關的個資管理制度評估；使用會對外發送、改資料或影響民眾權益的 Agent 時，另加人工審核等措施。[範本第三、四、十至十三點][moda]
 
 ### 先看區域與模型限制
 
-- **預設只列日本東部**：兩級的 `allowedLocations` 都只有 `japaneast`。Foundry 的[專案區域清單][foundry-regions]和 [Azure 直售模型區域表][model-regions]都未列出台灣北部。
-- **選日本東部，不代表資料只在日本處理**：區域清單只檢查資源位置。以 Azure 直售模型為例，`GlobalStandard` 可能把提示和回應送到模型有部署的其他地理區。用機關可控之開放環境，契約要寫明儲存與處理地點；若機關要求資料留在台灣，不能只靠這份區域清單。[範本第七點][moda]、[部署類型][deployment-types]
-- **兩級預設都不核准 Anthropic**：Claude 未在日本東部提供。若在支援區域部署，Claude 不會通過兩級預設的核准模型檢查；`GlobalStandard` 和部分型號的 `DataZoneStandard`（美國）也不符合中度機敏的部署類型檢查。要評估 Claude，先確認實際處理地點、託管方式與 Anthropic 的條款。[Claude 可用區域][claude-regions]、[Claude 部署類型][claude-types]
+- **從日本東部選擇支援的模型**：兩級的 `allowedLocations` 預設都是 `japaneast`。若機關指定其他區域，先查 Foundry 的[專案區域清單][foundry-regions]和 [Azure 直售模型區域表][model-regions]；兩表目前都未列出台灣北部。
+- **用部署類型選擇處理範圍**：若提示與回應須在指定的 Azure 地理區內處理，請選 `Standard` 或 `ProvisionedManaged`。`GlobalStandard` 可能將請求送往模型有部署的其他地理區。`allowedLocations` 只檢查資源位置；使用機關可控之開放環境時，仍須在契約載明儲存與處理地點，若要求資料留台也須另行確認。[範本第七點][moda]、[部署類型][deployment-types]
+- **評估 Claude 時先查支援區域與託管條款**：日本東部未提供 Claude，兩級的發行者預設也未納入 Anthropic。在支援區域使用的 `GlobalStandard` 或部分型號的 `DataZoneStandard`（美國），仍不符合中度機敏的部署類型檢查。[Claude 可用區域][claude-regions]、[Claude 部署類型][claude-types]
 
 日本東部可用的模型、版本與退役日期見[中度機敏允許清單](moderate-sensitive-allowlist.md)；契約注意事項見[區域與模型怎麼選](configuration.md#區域與模型怎麼選)。
 
@@ -67,9 +67,9 @@
 
 | 檢查項目 | 出現「不符合」時怎麼修 |
 | --- | --- |
-| `privateLink`、`disablePublicNetwork` | 先建立私人端點並確認連得到，再關閉公用網路。[私人連線][private-link] |
+| `privateLink`、`disablePublicNetwork` | 用 Azure Private Link 建立私人端點，確認核准的虛擬網路可連線後，再關閉公用網路存取。[私人連線][private-link] |
 | `logsToWorkspace` | 在診斷設定選指定的工作區。這條原則要求有啟用的 `audit` 類別群組和停用的 `allLogs` 類別群組，只選個別紀錄類別不算。[原則定義][workspace-rule] |
-| `allowedDeploymentSkus` | 選擇支援 `Standard` 或 `ProvisionedManaged` 的模型與版本，並在核准區域建立符合要求的部署。[部署類型][deployment-types]、[模型區域表][model-regions] |
+| `allowedDeploymentSkus` | 從核准區域選擇支援的模型與版本。按用量計費選區域型 `Standard`；需要預留容量選 `ProvisionedManaged`，並先確認配額。[部署類型][deployment-types]、[模型區域表][model-regions] |
 | `storage…`、`cosmos…`、`search…`、`vault…`、`insights…` | 這些是 Storage、Cosmos DB、AI Search、Key Vault 和 Application Insights。依項目名稱關閉公用網路或金鑰登入、改用私人連線，或開啟刪除保護。 |
 | `approvedTools` | 預設沒有核准任何工具。這條原則會檢查 Agent 或 Toolbox 設定中列出的工具，不檢查 hosted agent 程式碼。請維護者把核准的工具加進[原則組][mid-set]。 |
 | `hostedAgentEgress`、`raiEgress` | 把核准的對外目的地填入 `permittedDestinations`，並替 hosted agent 設定對應的連線限制。格式見[參數表](templates/README.md#參數表)。[Agent 對外連線][egress] |
