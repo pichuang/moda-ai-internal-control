@@ -1,5 +1,5 @@
 {
-  "name": "ai-nonsensitive",
+  "name": "moda-ai-nonsensitive",
   "properties": {
     "displayName": "人工智慧內控：非機敏",
     "description": "稽核非機敏資料適用的 Azure 資源原則。",

@@ -104,13 +104,13 @@ LOCATION='japaneast'   # 只決定部署紀錄放哪裡
 
 ```bash
 # 非機敏
-ASSIGNMENT='ai-nonsensitive'
+ASSIGNMENT='moda-ai-nonsensitive'
 POLICY_ARGS=('assignNonSensitive=true')
 ```
 
 ```bash
 # 中度機敏
-ASSIGNMENT='ai-moderate-sensitive'
+ASSIGNMENT='moda-ai-moderate-sensitive'
 POLICY_ARGS=(
   'assignModerateSensitive=true'
   'logAnalyticsResourceId=<Log Analytics 工作區資源 ID>'
@@ -138,7 +138,7 @@ az deployment sub create --subscription "$SUBSCRIPTION" --location "$LOCATION" \
 
 ## 看結果
 
-在 Azure 入口網站搜尋「原則」，開啟「合規性」，點選「人工智慧內控：非機敏」或「人工智慧內控：中度機敏」。新的檢查約 5 分鐘後開始，資源多時要更久；之後每 24 小時重查一次。沒有資料代表還沒查完，不代表通過。[合規性資料][scan]
+在 Azure 入口網站搜尋「原則」，開啟「合規性」，點選「人工智慧內控：非機敏」或「人工智慧內控：中度機敏」。若有同名項目，確認指派資源名稱分別是 `moda-ai-nonsensitive` 或 `moda-ai-moderate-sensitive`。新的檢查約 5 分鐘後開始，資源多時要更久；之後每 24 小時重查一次。沒有資料代表還沒查完，不代表通過。[合規性資料][scan]
 
 <details>
 <summary>檢查項目與原則名稱對照</summary>
@@ -185,6 +185,15 @@ az policy state list --subscription "$SUBSCRIPTION" --policy-assignment "$ASSIGN
 
 在「原則」的「合規性」找到該指派，按右側的 `…`，選「刪除指派」。只刪自己建立的那一個。[刪除指派][assignment]
 
+也可以使用前面所選的 `ASSIGNMENT`，明確指定訂用帳戶範圍來[刪除指派][assignment-cli]：
+
+```bash
+az policy assignment delete --subscription "$SUBSCRIPTION" \
+  --scope "/subscriptions/$SUBSCRIPTION" --name "$ASSIGNMENT"
+```
+
+若曾用舊版範本，重新部署會以新版名稱建立指派，舊指派仍會留在原處。確認新版運作後，依實際的指派資源名稱刪除不再需要的舊指派，避免同一組原則重複稽核。
+
 把參數改回 `false` 再部署一次**不會**停止檢查，因為部署不會刪除已存在的項目。[部署模式][incremental] 刪除指派也不會還原你改過的模型、網路或紀錄設定。要連原則定義一起移除，見[完整清理](templates/README.md#完整清理)。
 
 [moda]: https://www-api.moda.gov.tw/File/Get/moda/zh-tw/ZV5AKaZ9MUP4uWr
@@ -194,6 +203,7 @@ az policy state list --subscription "$SUBSCRIPTION" --policy-assignment "$ASSIGN
 [model-regions]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability?tabs=az-apac
 [deployment-types]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types
 [assignment]: https://learn.microsoft.com/en-us/azure/governance/policy/assign-policy-portal#clean-up-resources
+[assignment-cli]: https://learn.microsoft.com/en-us/cli/azure/policy/assignment#az-policy-assignment-delete
 [deploy]: https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deploy-to-subscription
 [deploy-button]: https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deploy-to-azure-button
 [cloud-shell]: https://learn.microsoft.com/en-us/azure/cloud-shell/get-started/ephemeral
