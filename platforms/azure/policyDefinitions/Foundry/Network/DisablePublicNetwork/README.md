@@ -1,6 +1,6 @@
 # Foundry 停用公用網路存取
 
-這個自訂原則稽核 Microsoft Foundry 帳戶是否停用公用網路存取。預設效果為 Audit；Deny 會影響新建與更新作業，須先在測試範圍確認連線方式及影響。
+這個自訂原則檢查 Microsoft Foundry 帳戶是否停用公用網路存取。唯一的參數 `effect` 預設為 `Audit`（只報告）；可填 `Deny`（阻擋不合規的新建或更新）或 `Disabled`（不檢查），其他值不接受。切換至 `Deny` 前，先驗證私人連線可用。見[完整原則](azurepolicy.json)與 [Azure Policy 效果](https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effect-basics)。
 
 ## 檔案
 

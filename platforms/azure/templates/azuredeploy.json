@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.36.1.42791",
-      "templateHash": "10745541522725729261"
+      "templateHash": "5135264973787256846"
     }
   },
   "parameters": {
@@ -13,14 +13,14 @@
       "type": "bool",
       "defaultValue": false,
       "metadata": {
-        "description": "在本訂用帳戶指派非機敏 initiative。"
+        "description": "在整個訂用帳戶啟用非機敏稽核。"
       }
     },
     "assignModerateSensitive": {
       "type": "bool",
       "defaultValue": false,
       "metadata": {
-        "description": "在本訂用帳戶指派中度機敏 initiative。"
+        "description": "在整個訂用帳戶啟用中度機敏稽核。"
       }
     },
     "logAnalyticsResourceId": {
@@ -32,16 +32,24 @@
     },
     "allowedLocations": {
       "type": "array",
-      "defaultValue": [],
+      "defaultValue": [
+        "taiwannorth",
+        "japaneast",
+        "japanwest"
+      ],
       "metadata": {
-        "description": "允許的資源區域；空清單會使受管資源顯示不合規。"
+        "description": "允許的資源區域，只用於中度機敏稽核。此設定不限制模型處理地點。"
       }
     },
     "allowedPublishers": {
       "type": "array",
-      "defaultValue": [],
+      "defaultValue": [
+        "microsoft",
+        "openai",
+        "anthropic"
+      ],
       "metadata": {
-        "description": "允許的模型發行者。"
+        "description": "允許的模型發行者。只想核准個別模型時，請清空此清單，改填模型資產 ID。"
       }
     },
     "allowedAssetIds": {
@@ -55,7 +63,7 @@
       "type": "array",
       "defaultValue": [],
       "metadata": {
-        "description": "允許的 Agent 出站目的地。"
+        "description": "允許的 hosted agent 出站目的地，只用於中度機敏稽核。填主機名或主機名加路徑，不加通訊協定。"
       }
     }
   },
@@ -162,10 +170,14 @@
         "parameters": {
           "allowedPublishers": {
             "type": "Array",
-            "defaultValue": [],
+            "defaultValue": [
+              "microsoft",
+              "openai",
+              "anthropic"
+            ],
             "metadata": {
               "displayName": "允許的模型發行者",
-              "description": "空清單會使所有模型不合規。"
+              "description": "模型的發行者或資產 ID 任一命中即符合這條原則。兩份清單都空白時，受此原則評估的模型都不合規。"
             }
           },
           "allowedAssetIds": {
@@ -234,10 +246,14 @@
         "parameters": {
           "allowedPublishers": {
             "type": "Array",
-            "defaultValue": [],
+            "defaultValue": [
+              "microsoft",
+              "openai",
+              "anthropic"
+            ],
             "metadata": {
               "displayName": "允許的模型發行者",
-              "description": "空清單會使所有模型不合規。"
+              "description": "模型的發行者或資產 ID 任一命中即符合這條原則。兩份清單都空白時，受此原則評估的模型都不合規。"
             }
           },
           "allowedAssetIds": {
@@ -250,10 +266,14 @@
           },
           "allowedLocations": {
             "type": "Array",
-            "defaultValue": [],
+            "defaultValue": [
+              "taiwannorth",
+              "japaneast",
+              "japanwest"
+            ],
             "metadata": {
               "displayName": "允許的資源區域",
-              "description": "資源區域清單；空清單會使所有受管資源不合規。"
+              "description": "檢查 Azure 資源的位置，不檢查模型處理地點。空清單會使這條原則檢查的區域型資源不合規。"
             }
           },
           "logAnalyticsResourceId": {

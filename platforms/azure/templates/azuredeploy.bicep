@@ -1,24 +1,32 @@
 targetScope = 'subscription'
 
-@description('在本訂用帳戶指派非機敏 initiative。')
+@description('在整個訂用帳戶啟用非機敏稽核。')
 param assignNonSensitive bool = false
 
-@description('在本訂用帳戶指派中度機敏 initiative。')
+@description('在整個訂用帳戶啟用中度機敏稽核。')
 param assignModerateSensitive bool = false
 
 @description('Log Analytics 工作區完整資源 ID。指派中度機敏 initiative 時必填。')
 param logAnalyticsResourceId string = ''
 
-@description('允許的資源區域；空清單會使受管資源顯示不合規。')
-param allowedLocations array = []
+@description('允許的資源區域，只用於中度機敏稽核。此設定不限制模型處理地點。')
+param allowedLocations array = [
+  'taiwannorth'
+  'japaneast'
+  'japanwest'
+]
 
-@description('允許的模型發行者。')
-param allowedPublishers array = []
+@description('允許的模型發行者。只想核准個別模型時，請清空此清單，改填模型資產 ID。')
+param allowedPublishers array = [
+  'microsoft'
+  'openai'
+  'anthropic'
+]
 
 @description('允許的模型資產 ID。')
 param allowedAssetIds array = []
 
-@description('允許的 Agent 出站目的地。')
+@description('允許的 hosted agent 出站目的地，只用於中度機敏稽核。填主機名或主機名加路徑，不加通訊協定。')
 param permittedDestinations array = []
 
 var allowedSkusDefinition = loadJsonContent('../policyDefinitions/Foundry/Deployment/AllowedDeploymentSkus/azurepolicy.json')
