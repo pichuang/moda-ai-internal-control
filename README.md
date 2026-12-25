@@ -1,14 +1,14 @@
 # 人工智慧應用內控參考
 
-協助政府機關依[數位發展部範本][moda]使用 AI：先看資料屬於哪一級，再照步驟設定 Microsoft Foundry，並用 Azure Policy 檢查設定。
+依[數位發展部範本][moda]確認資料分級後，可用 Microsoft Foundry 選擇適合的模型部署類型，並用 Azure Policy 稽核資源區域、模型和存取設定。
 
 | 你的資料 | 怎麼做 |
 | --- | --- |
-| **低度機敏**（對應範本的「非機敏」）：不屬於中度或高度機敏，例如未列機密等級且可對外提供或公開的資料 | 可以使用開放環境，產出由人確認。[看低度機敏步驟](platforms/azure/user-guide.md#低度機敏非機敏) |
+| **非機敏**：不屬於中度或高度機敏，例如未列機密等級且可對外提供或公開的資料 | 可以使用開放環境，產出由人確認。[看非機敏步驟](platforms/azure/user-guide.md#非機敏) |
 | **中度機敏**：一般個資、一般公務機密、依法應保密或涉及業務的機敏資訊 | 只能用封閉式環境，或機關可控之開放環境。[看中度機敏步驟](platforms/azure/user-guide.md#中度機敏) |
 | **高度機敏**：例如國家機密中的極機密與機密，或病歷等特種個資 | 只能用封閉式環境，不適用本專案的步驟。 |
 
-分級依據是[範本第六點與第八點][moda]。機關內部稱為「低度機敏」的資料，若含有一般個資或業務機敏資訊，仍屬中度機敏。
+分級依據是[範本第六點與第八點][moda]。機關內部分級若與範本不同，仍須依資料內容判斷；一般個資或業務機敏資訊屬中度機敏。
 
 本專案是非官方參考，未經法律審查。Azure 檢查全部通過，也不代表機關已符合範本；契約、分級和人工覆核仍要由機關完成。
 
@@ -16,7 +16,7 @@
 
 [![部署至 Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fpichuang%2Fmoda-ai-internal-control%2Fmain%2Fplatforms%2Fazure%2Ftemplates%2Fazuredeploy.json)
 
-先看[操作步驟](platforms/azure/user-guide.md#開啟檢查)再按。範本會建立或更新 Azure Policy 定義；啟用檢查後只回報合規結果，不會阻擋工作負載部署、修改工作負載設定或建立 Foundry。預設只匯入定義，要把資料等級對應的開關設為 `true` 才會開始檢查。
+依[操作步驟](platforms/azure/user-guide.md#開啟檢查)匯入 Azure Policy 定義，再將對應資料等級的開關設為 `true`，就能在入口網站查看稽核結果。預設只匯入定義；啟用後也只稽核，不會阻擋部署、修改工作負載設定或建立 Foundry 資源。
 
 最常調整的兩個預設值：
 
@@ -25,7 +25,7 @@
 | `allowedLocations` | `japaneast`（日本東部） | 兩級共用的資源區域檢查；只檢查資源位置，不限制模型的處理地點 |
 | `allowedPublishers` | `Microsoft`、`OpenAI`、`microsoft`、`openai` | 檢查模型的發行者是否在核准清單 |
 
-這是範本的起始值，不代表機關已核准。台灣北部未列在 Microsoft 公開的 Foundry 專案與模型區域表。發行者清單預設不含 Anthropic：Claude 未在日本東部提供，部署類型也不符合中度機敏預設檢查。詳見[區域與模型怎麼選](platforms/azure/configuration.md#區域與模型怎麼選)與[參數表](platforms/azure/templates/README.md#參數表)。
+需要區域型處理時，可從[日本東部支援的模型](platforms/azure/moderate-sensitive-allowlist.md#日本東部有哪些模型)選擇 `Standard` 或區域型預留容量 `ProvisionedManaged`，並確認處理地點及配額。清單的起始值仍須由機關核准。台灣北部未列在 Microsoft 公開的 Foundry 專案與模型區域表；Claude 未在日本東部提供，部署類型也不符合中度機敏預設檢查，因此發行者清單未納入 Anthropic。詳見[區域與模型怎麼選](platforms/azure/configuration.md#區域與模型怎麼選)與[參數表](platforms/azure/templates/README.md#參數表)。
 
 ## 其他文件
 

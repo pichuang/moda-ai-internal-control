@@ -1,12 +1,12 @@
 # 中度機敏允許清單
 
-這份清單說明本專案的中度機敏 Azure Policy **預設查哪些設定**。符合清單只代表通過這幾項稽核；資料分級、儲存與處理地點、契約和佐證仍須由機關確認。[中度機敏操作指南](user-guide.md#中度機敏)
+要在日本東部使用區域型處理，可從下表選擇 Azure OpenAI 的 `Standard` 或區域型預留容量 `ProvisionedManaged`。符合這份清單，只代表通過對應的 Azure Policy 稽核；資料分級、儲存與處理地點、契約和佐證仍須由機關確認。[中度機敏操作指南](user-guide.md#中度機敏)
 
 查詢日期：2026-12-25。部署前請再查 Microsoft Learn，並自行確認訂用帳戶的[配額與區域容量][quota]。
 
 | 項目 | 預設值 | 白話說明 |
 | --- | --- | --- |
-| 資源區域 `allowedLocations` | `japaneast`（日本東部） | 檢查適用的 Azure 資源是否在日本東部。這個欄位不檢查模型的處理地點。 |
+| 資源區域 `allowedLocations` | `japaneast`（日本東部） | 檢查資源建在哪裡，不檢查模型的處理地點；提示與回應在哪裡處理，由部署類型決定。 |
 | 模型發行者 `allowedPublishers` | `Microsoft`、`OpenAI`、`microsoft`、`openai` | 依模型卡上的名稱填寫，包含大小寫。預設未另外核准個別模型的資產 ID。 |
 | 模型部署類型 | `Standard`、`ProvisionedManaged` | `Standard` 是區域型按用量計費；`ProvisionedManaged` 是區域型預留容量。兩種類型的提示與回應都在指定的 Azure 地理區處理。[部署類型][deployment-types] |
 
@@ -18,7 +18,7 @@
 
 - **可以**：正式版（GA）。
 - **可以，但要準備換**：Legacy，已有更新的模型，被淘汰前仍可新部署。
-- **限既有客戶**：Deprecated。只有曾經部署過同一版本的訂用帳戶才能再部署，新的訂用帳戶不行。[生命週期說明][retirement]
+- **限既有客戶**：Deprecated。只有曾經部署過同一版本的訂用帳戶才能再部署；新訂用帳戶請選仍開放新部署的版本。[生命週期說明][retirement]
 
 ### Standard
 
@@ -51,7 +51,7 @@
 | `gpt-4.1` | `2025-04-14` | 限既有客戶 | 2027-04-14 |
 | `gpt-4.1-mini` | `2025-04-14` | 限既有客戶 | 2027-04-14 |
 
-區域表的這一欄也還列著 `o1`（`2024-12-17`）、`o3-mini`（`2025-01-31`）和 `o4-mini`（`2025-04-16`），但[退役時程][schedule]的退役日期是 2026-11-19，已經過了，請不要選用。
+請從仍在生命週期內的版本選擇。區域表仍列有 `o1`（`2024-12-17`）、`o3-mini`（`2025-01-31`）和 `o4-mini`（`2025-04-16`），這三個版本依[退役時程][schedule]已於 2026-11-19 退役。
 
 ## 為什麼沒有其他發行者的模型
 
@@ -78,7 +78,7 @@
 | West US | `westus` |
 | West US 3 | `westus3` |
 
-這些區域都不在預設允許清單。若選用上述區域型部署，提示與回應會在美國的 Azure 地理區處理；機關須先核准處理地點並調整區域清單。個別模型與版本見 [Standard/Regional（美洲）][standard-us]、[Regional Provisioned Managed（美洲）][provisioned-us]。
+若機關核准在美國處理提示與回應，可從 [Standard/Regional（美洲）][standard-us]或 [Regional Provisioned Managed（美洲）][provisioned-us]選擇模型與版本。上述美國區域都不在預設允許清單，須先納入機關核准的區域再部署。
 
 [azure-models]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability
 [standard-apac]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability?tabs=az-apac#standardregional

@@ -1,19 +1,19 @@
-# Azure 操作指南：低度機敏（非機敏）與中度機敏
+# Azure 操作指南：非機敏與中度機敏
 
-照這份指南做兩件事：先滿足[數位發展部範本][moda]對資料與環境的要求，再讓 Azure 自動檢查相關設定。Azure 的檢查只列出問題，不會改設定、擋使用者，也不代表機關已經符合範本。
+依[數位發展部範本][moda]選定資料分級與使用環境，再用 Azure Policy 稽核區域、模型和存取設定，並在入口網站查看需要處理的項目。這份 Azure 範本只稽核，不會修改設定或阻擋部署。檢查全部通過，也不代表機關已符合數位發展部範本；其他要求仍須由機關確認。
 
 ## 先判斷資料等級
 
 | 你的資料 | 走哪一條 |
 | --- | --- |
-| 不屬於中度或高度機敏，例如未列機密等級且可以對外提供或公開 | [低度機敏（非機敏）](#低度機敏非機敏) |
+| 不屬於中度或高度機敏，例如未列機密等級且可以對外提供或公開 | [非機敏](#非機敏) |
 | 一般個資、一般公務機密、依法應保密，或涉及機關業務的機敏資訊 | [中度機敏](#中度機敏) |
 | 國家機密中的極機密與機密、病歷等特種個資，或其他保密需求較高的資料 | 高度機敏，只能用封閉式環境，不適用本指南 |
 | 依法不得複製或不得用於 AI | 不能使用 AI |
 
-範本沒有「低度機敏」，最低一級叫「**非機敏**」。機關內部稱為低度機敏的資料，若仍是一般個資或業務機敏資訊，要走中度機敏。不同等級的資料混用時，要區隔使用環境；分不開時，按最高等級辦理。拿不準就先問機關的權責單位。使用環境另有法規規定時，從其規定。[範本第五、六、八點][moda]
+機關內部分級若與範本不同，仍須依資料內容判斷；一般個資或業務機敏資訊要走中度機敏。不同等級的資料混用時，要區隔使用環境；分不開時，按最高等級辦理。拿不準就先問機關的權責單位。使用環境另有法規規定時，從其規定。[範本第五、六、八點][moda]
 
-## 低度機敏（非機敏）
+## 非機敏
 
 ### 怎樣才符合
 
@@ -29,8 +29,8 @@
 
 | 檢查項目 | 出現「不符合」時怎麼修 |
 | --- | --- |
-| `disableKeys`：是否還能用金鑰登入 | 先把程式改用 Microsoft Entra ID 登入，確認可用後再停用金鑰。[停用金鑰][local-auth] |
-| `diagnosticLogs`：是否有診斷設定 | 在 Foundry 資源的「診斷設定」新增一筆，選擇要保存的紀錄和位置。這條原則不檢查紀錄是否真的送達。[診斷紀錄][logging] |
+| `disableKeys`：是否已停用金鑰驗證 | 將程式切換至 Microsoft Entra ID，確認可以呼叫模型後，再停用資源金鑰。[停用金鑰][local-auth] |
+| `diagnosticLogs`：診斷設定是否有日誌項目 | 在 Foundry 資源的「診斷設定」至少啟用一個日誌類別並選擇目的地，不要只選指標（metrics），再到目的地確認紀錄送達。這條原則只看診斷設定的日誌項目（`logs`），不檢查類別是否啟用，也不檢查紀錄是否送達。[診斷紀錄][logging]、[原則定義][diagnostic-rule] |
 | `approvedModels`：模型是否在核准清單 | 改用核准的模型；若機關已核准這個模型，就把它加進清單。[參數說明](templates/README.md#參數表) |
 | `modelEligibility`：是否用了預覽版模型 | 改用正式版（GA）模型。[模型原則][model-policy] |
 | `allowedLocations`：資源是否放在核准區域 | 若要加進清單，先取得機關核准；否則依資源支援的方式移轉或在核准區域重建。[區域清單的限制](templates/README.md#區域清單管不到什麼) |
@@ -44,17 +44,17 @@
 | 範本要求 | 你要做什麼 | Azure 會幫你查什麼 |
 | --- | --- | --- |
 | **管得到帳號和資料流向** | 列出誰能使用、誰能改設定；只開放核准的網路；列出資料會送到哪些服務。 | 金鑰登入、公用網路、私人連線、資源區域、Agent 工具與對外連線 |
-| **資料有加密** | 不走專線或 VPN 時，傳輸和儲存都要加密。 | 不檢查，請自行確認 |
-| **契約寫清楚** | 寫明儲存與處理地點、不得用於訓練或提供第三人、保存多久、怎麼刪除。 | 不檢查，請自行確認 |
+| **資料有加密** | 不走專線或 VPN 時，傳輸和儲存都要加密。 | 由機關確認加密方式；此範本未納入加密稽核 |
+| **契約寫清楚** | 寫明儲存與處理地點、不得用於訓練或提供第三人、保存多久、怎麼刪除。 | 由機關核對契約；Azure Policy 稽核的是資源設定 |
 | **拿得到證據** | 取得服務報告、稽核報告或存取紀錄，並確認紀錄真的有進來。 | 紀錄是否送到指定的 Log Analytics 工作區 |
 
-[低度機敏](#低度機敏非機敏)的第 2 至 4 項也要做。涉及個資時，先按機關的個資管理制度評估；使用會對外發送、改資料或影響民眾權益的 Agent 時，另加人工審核等措施。[範本第三、四、十至十三點][moda]
+[非機敏](#非機敏)的第 2 至 4 項也要做。涉及個資時，先按機關的個資管理制度評估；使用會對外發送、改資料或影響民眾權益的 Agent 時，另加人工審核等措施。[範本第三、四、十至十三點][moda]
 
 ### 先看區域與模型限制
 
-- **預設只列日本東部**：兩級的 `allowedLocations` 都只有 `japaneast`。Foundry 的[專案區域清單][foundry-regions]和 [Azure 直售模型區域表][model-regions]都未列出台灣北部。
-- **選日本東部，不代表資料只在日本處理**：區域清單只檢查資源位置。以 Azure 直售模型為例，`GlobalStandard` 可能把提示和回應送到模型有部署的其他地理區。用機關可控之開放環境，契約要寫明儲存與處理地點；若機關要求資料留在台灣，不能只靠這份區域清單。[範本第七點][moda]、[部署類型][deployment-types]
-- **兩級預設都不核准 Anthropic**：Claude 未在日本東部提供。若在支援區域部署，Claude 不會通過兩級預設的核准模型檢查；`GlobalStandard` 和部分型號的 `DataZoneStandard`（美國）也不符合中度機敏的部署類型檢查。要評估 Claude，先確認實際處理地點、託管方式與 Anthropic 的條款。[Claude 可用區域][claude-regions]、[Claude 部署類型][claude-types]
+- **從日本東部選擇支援的模型**：兩級的 `allowedLocations` 預設都是 `japaneast`。若機關指定其他區域，先查 Foundry 的[專案區域清單][foundry-regions]和 [Azure 直售模型區域表][model-regions]；兩表目前都未列出台灣北部。
+- **用部署類型選擇處理範圍**：若提示與回應須在指定的 Azure 地理區內處理，請選 `Standard` 或 `ProvisionedManaged`。`GlobalStandard` 可能將請求送往模型有部署的其他地理區。`allowedLocations` 只檢查資源位置；使用機關可控之開放環境時，仍須在契約載明儲存與處理地點，若要求資料留台也須另行確認。[範本第七點][moda]、[部署類型][deployment-types]
+- **評估 Claude 時先查支援區域與託管條款**：日本東部未提供 Claude，兩級的發行者預設也未納入 Anthropic，所以 `approvedModels` 會列為不符合。在支援區域使用的 `GlobalStandard` 或部分型號的 `DataZoneStandard`（美國），也不符合中度機敏的部署類型檢查。使用前先確認實際處理地點、託管方式與 Anthropic 的條款。[Claude 可用區域][claude-regions]、[Claude 部署類型][claude-types]
 
 日本東部可用的模型、版本與退役日期見[中度機敏允許清單](moderate-sensitive-allowlist.md)；契約注意事項見[區域與模型怎麼選](configuration.md#區域與模型怎麼選)。
 
@@ -67,9 +67,9 @@
 
 | 檢查項目 | 出現「不符合」時怎麼修 |
 | --- | --- |
-| `privateLink`、`disablePublicNetwork` | 先建立私人端點並確認連得到，再關閉公用網路。[私人連線][private-link] |
+| `privateLink`、`disablePublicNetwork` | 用 Azure Private Link 建立私人端點，確認核准的虛擬網路可連線後，再關閉公用網路存取。[私人連線][private-link] |
 | `logsToWorkspace` | 在診斷設定選指定的工作區。這條原則要求有啟用的 `audit` 類別群組和停用的 `allLogs` 類別群組，只選個別紀錄類別不算。[原則定義][workspace-rule] |
-| `allowedDeploymentSkus` | 選擇支援 `Standard` 或 `ProvisionedManaged` 的模型與版本，並在核准區域建立符合要求的部署。[部署類型][deployment-types]、[模型區域表][model-regions] |
+| `allowedDeploymentSkus` | 從核准區域選擇支援的模型與版本。按用量計費選區域型 `Standard`；需要預留容量選 `ProvisionedManaged`，並先確認配額。[部署類型][deployment-types]、[模型區域表][model-regions] |
 | `storage…`、`cosmos…`、`search…`、`vault…`、`insights…` | 這些是 Storage、Cosmos DB、AI Search、Key Vault 和 Application Insights。依項目名稱關閉公用網路或金鑰登入、改用私人連線，或開啟刪除保護。 |
 | `approvedTools` | 預設沒有核准任何工具。這條原則會檢查 Agent 或 Toolbox 設定中列出的工具，不檢查 hosted agent 程式碼。請維護者把核准的工具加進[原則組][mid-set]。 |
 | `hostedAgentEgress`、`raiEgress` | 把核准的對外目的地填入 `permittedDestinations`，並替 hosted agent 設定對應的連線限制。格式見[參數表](templates/README.md#參數表)。[Agent 對外連線][egress] |
@@ -84,7 +84,7 @@
 2. 選擇訂用帳戶。「區域」只是存放這次部署紀錄的地方，不影響 AI 在哪裡處理資料。[訂用帳戶部署][deploy]
 3. 依資料等級填參數。網頁會把名稱拆開顯示，例如 `assignNonSensitive` 會變成 **Assign Non Sensitive**。[部署按鈕][deploy-button]
 
-   **低度機敏**：將 **Assign Non Sensitive** 設為 `true`。若機關核准的區域不是只有日本東部，填寫 `allowedLocations`；不必填工作區資源 ID。
+   **非機敏**：將 **Assign Non Sensitive** 設為 `true`。若機關核准的區域不是只有日本東部，填寫 `allowedLocations`；不必填工作區資源 ID。
 
    **中度機敏**：將 **Assign Moderate Sensitive** 設為 `true`，在工作區資源 ID 欄位（`logAnalyticsResourceId`）貼上完整 ID，並依機關核准的範圍填區域和模型。另一個指派開關維持 `false`。[參數表](templates/README.md#參數表)
 4. 按「檢閱 + 建立」，核對後按「建立」。
@@ -103,14 +103,14 @@ LOCATION='japaneast'   # 只決定部署紀錄放哪裡
 選**一組**參數：
 
 ```bash
-# 低度機敏（非機敏）
-ASSIGNMENT='ai-nonsensitive'
+# 非機敏
+ASSIGNMENT='moda-ai-nonsensitive'
 POLICY_ARGS=('assignNonSensitive=true')
 ```
 
 ```bash
 # 中度機敏
-ASSIGNMENT='ai-moderate-sensitive'
+ASSIGNMENT='moda-ai-moderate-sensitive'
 POLICY_ARGS=(
   'assignModerateSensitive=true'
   'logAnalyticsResourceId=<Log Analytics 工作區資源 ID>'
@@ -138,7 +138,7 @@ az deployment sub create --subscription "$SUBSCRIPTION" --location "$LOCATION" \
 
 ## 看結果
 
-在 Azure 入口網站搜尋「原則」，開啟「合規性」，點選「人工智慧內控：非機敏」或「人工智慧內控：中度機敏」。新的檢查約 5 分鐘後開始，資源多時要更久；之後每 24 小時重查一次。沒有資料代表還沒查完，不代表通過。[合規性資料][scan]
+在 Azure 入口網站搜尋「原則」，開啟「合規性」，點選「人工智慧內控：非機敏」或「人工智慧內控：中度機敏」。若有同名項目，確認指派資源名稱分別是 `moda-ai-nonsensitive` 或 `moda-ai-moderate-sensitive`。新的檢查約 5 分鐘後開始，資源多時要更久；之後每 24 小時重查一次。沒有資料代表還沒查完，不代表通過。[合規性資料][scan]
 
 <details>
 <summary>檢查項目與原則名稱對照</summary>
@@ -185,6 +185,15 @@ az policy state list --subscription "$SUBSCRIPTION" --policy-assignment "$ASSIGN
 
 在「原則」的「合規性」找到該指派，按右側的 `…`，選「刪除指派」。只刪自己建立的那一個。[刪除指派][assignment]
 
+也可以使用前面所選的 `ASSIGNMENT`，明確指定訂用帳戶範圍來[刪除指派][assignment-cli]：
+
+```bash
+az policy assignment delete --subscription "$SUBSCRIPTION" \
+  --scope "/subscriptions/$SUBSCRIPTION" --name "$ASSIGNMENT"
+```
+
+若曾用舊版範本，重新部署會以新版名稱建立指派，舊指派 `ai-nonsensitive` 或 `ai-moderate-sensitive` 仍會留在原處。確認新版運作後，把 `ASSIGNMENT` 換成舊名稱，再執行上面的刪除指令，避免同一組原則重複稽核。
+
 把參數改回 `false` 再部署一次**不會**停止檢查，因為部署不會刪除已存在的項目。[部署模式][incremental] 刪除指派也不會還原你改過的模型、網路或紀錄設定。要連原則定義一起移除，見[完整清理](templates/README.md#完整清理)。
 
 [moda]: https://www-api.moda.gov.tw/File/Get/moda/zh-tw/ZV5AKaZ9MUP4uWr
@@ -194,6 +203,7 @@ az policy state list --subscription "$SUBSCRIPTION" --policy-assignment "$ASSIGN
 [model-regions]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability?tabs=az-apac
 [deployment-types]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types
 [assignment]: https://learn.microsoft.com/en-us/azure/governance/policy/assign-policy-portal#clean-up-resources
+[assignment-cli]: https://learn.microsoft.com/en-us/cli/azure/policy/assignment#az-policy-assignment-delete
 [deploy]: https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deploy-to-subscription
 [deploy-button]: https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deploy-to-azure-button
 [cloud-shell]: https://learn.microsoft.com/en-us/azure/cloud-shell/get-started/ephemeral
@@ -205,6 +215,7 @@ az policy state list --subscription "$SUBSCRIPTION" --policy-assignment "$ASSIGN
 [logging]: https://learn.microsoft.com/en-us/azure/foundry/how-to/diagnostic-logging
 [private-link]: https://learn.microsoft.com/en-us/azure/foundry/how-to/configure-private-link
 [workspace-id]: https://learn.microsoft.com/en-us/azure/azure-monitor/logs/tutorial-logs-ingestion-api
+[diagnostic-rule]: https://raw.githubusercontent.com/Azure/azure-policy/f00a11f/built-in-policies/policyDefinitions/Azure%20Ai%20Services/DiagnosticLogs_Audit.json
 [workspace-rule]: https://raw.githubusercontent.com/Azure/azure-policy/f00a11f/built-in-policies/policyDefinitions/Monitoring/DS_LA_cognitiveservices-accounts_DINE.json
 [egress]: https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/govern-hosted-agent-egress-azure-policy
 [hosted-egress-rule]: https://raw.githubusercontent.com/Azure/azure-policy/f00a11f/built-in-policies/policyDefinitions/Cognitive%20Services/HostedAgentEgressRestrictions_Audit.json

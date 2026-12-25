@@ -1,10 +1,10 @@
 # Microsoft Foundry 設定清單
 
-這份清單補充[操作指南](user-guide.md)，說明怎麼選區域與模型，以及 Azure Policy 查不到、要由人確認的事。這是非官方參考，請以[數位發展部範本][moda]及機關規範為準。
+用 Microsoft Foundry 選擇模型部署類型、設定私人連線與診斷紀錄，再依[操作指南](user-guide.md)用 Azure Policy 稽核。這是非官方參考；分級、契約及其他內控要求仍以[數位發展部範本][moda]和機關規範為準。
 
 ## 區域與模型怎麼選
 
-選模型時要分開看兩個地點：**資源放在哪裡**由區域決定，**資料在哪裡處理**由部署類型決定。
+資源放在哪裡由區域決定，提示與回應在哪裡處理由部署類型決定，兩者要分開選。要讓提示與回應留在指定的 Azure 地理區，可選 `Standard` 或區域型預留容量 `ProvisionedManaged`。
 
 | 部署類型 | 提示與回應在哪裡處理 | 是否符合中度機敏的部署類型檢查 |
 | --- | --- | --- |
@@ -22,34 +22,34 @@
 | --- | --- | --- |
 | `japaneast`（日本東部，預設） | 可以 | 有，例如 `gpt-5.4` 的 `ProvisionedManaged`、`gpt-4o`（`2024-11-20`）的 `Standard`。完整版本與退役日期見[允許清單](moderate-sensitive-allowlist.md#日本東部有哪些模型) |
 | `taiwannorth`（台灣北部） | 未列在[專案區域清單][foundry-regions]或模型區域表 | 模型區域表未列出台灣北部。 |
-| `japanwest`（日本西部） | 未列在專案區域清單，但[模型區域表][azure-model-regions]和 [Agent Service 區域表][agent-regions]有列。不能只憑這兩張表判斷能否建立專案。 | 模型區域表只列 Global 或 Data Zone 類型，例如 `Phi-4` 的 `GlobalStandard`。 |
+| `japanwest`（日本西部） | 未列在[專案區域清單][foundry-regions]，但[模型區域表][azure-model-regions]和 [Agent Service 區域表][agent-regions]有列。選用前請先確認能否建立專案。 | 模型區域表只列 Global 或 Data Zone 類型，例如 `Phi-4` 的 `GlobalStandard`。 |
 
-上表只有**日本東部**列出符合中度機敏預設部署類型檢查的模型。這不代表你的訂用帳戶一定有配額，也不代表資料符合機關的儲存與處理地點要求。機關若要求資料留在台灣，不要把這組設定當成資料留台方案。
+上表以**日本東部**作為起點：三區中只有這裡列出符合中度機敏預設部署類型檢查的模型。部署前請確認訂用帳戶配額、區域容量及機關核准的儲存與處理地點。這組預設不是資料留台方案；若要求資料留台，須另選能滿足該要求的使用環境。
 
 ### Claude
 
-[Claude 是 Anthropic 銷售和營運的第三方模型][claude-privacy]。兩級的預設發行者清單都不含 Anthropic，因為 Claude 未在日本東部提供，部署類型也不符合中度機敏預設檢查。評估使用前，請確認下列條件：
+[Claude 是 Anthropic 銷售和營運的第三方模型][claude-privacy]。請先依區域、部署類型和託管方式評估：
 
-- **未在預設的日本東部提供**：目前只列在部分美國區域和瑞典中部。[可用區域][partner-regions]
-- **只有兩種部署類型**：所有型號都有 `GlobalStandard`；部分託管在 Azure 的型號另有美國的 `DataZoneStandard`。兩種都不符合中度機敏的預設檢查。[部署類型][claude-types]
-- **託管方式影響資料去向**：選 Hosted on Azure，提示與輸出不會離開 Azure；選 Hosted on Anthropic infrastructure，可能在 Azure 以外處理。兩種都適用 Anthropic 的條款，並由 Anthropic 擔任獨立的資料處理者。[資料與隱私][claude-privacy]
+- **區域**：可選部分美國區域或瑞典中部；日本東部未提供，因此兩級的發行者預設未納入 Anthropic。[可用區域][partner-regions]
+- **部署類型**：所有型號都有 `GlobalStandard`；部分託管在 Azure 的型號另有美國的 `DataZoneStandard`。兩種都不符合中度機敏的預設檢查。[部署類型][claude-types]
+- **託管方式**：選 Hosted on Azure，提示與輸出留在 Azure；選 Hosted on Anthropic infrastructure，可能在 Azure 以外處理。兩種都適用 Anthropic 的條款，並由 Anthropic 擔任獨立的資料處理者。[資料與隱私][claude-privacy]
 
 非機敏資料可以使用開放環境，範本也沒有依廠商禁止模型。中度機敏資料要先確認處理地點、不用於訓練、不提供第三人、保存與刪除方式都能寫進契約並查證；做不到就不要使用。[範本第七、八點][moda]
 
 ## 中度機敏檢查清單
 
-下列事項要由人確認，不能只看 Azure 顯示「符合」。
+Azure Policy 顯示「符合」後，機關仍要逐項確認下列設定、實際運作及契約條件。
 
 | 項目 | 要確認什麼 |
 | --- | --- |
 | 契約與資料流向 | 把輸入、輸出、檔案、紀錄、備份和外部工具各送到哪裡列成一張表，逐項對照契約。使用 Azure 直售模型時，被標記為可能濫用的內容可能保存並由微軟授權人員審查。不能接受的機關若符合資格，可申請調整；2027 年 1 月 15 日起首次推出的模型不再適用這項調整。[範本第七點][moda]、[Azure 資料與隱私][openai-privacy]、[濫用監控][abuse] |
 | 加密 | 不走專線或 VPN 時，確認傳輸和儲存都已加密。[範本第七點][moda] |
-| 連線 | 從核准的網路測試能連，從其他網路測試不能連。[私人連線][private-link] |
-| 舊金鑰 | 停用後用舊金鑰試一次，應收到 HTTP 401。變更可能要數分鐘到數小時才生效。[停用金鑰][local-auth] |
-| 紀錄 | 實際操作一次，再到 Log Analytics 確認查得到。第一次可能要等兩小時。[診斷紀錄][logging] |
+| 連線 | 用 Private Link 建立私人端點，再從核准的網路確認可連線、從其他網路確認連線遭拒。[私人連線][private-link] |
+| 驗證 | 確認程式可使用 Microsoft Entra ID 後停用資源金鑰，再用舊金鑰測試，應收到 HTTP 401。變更可能要數分鐘到數小時才生效。[停用金鑰][local-auth] |
+| 紀錄 | 設定診斷紀錄送到 Log Analytics，實際操作一次，再查詢確認紀錄已送達。第一批資料可能要等兩小時。[診斷紀錄][logging] |
 | 不經部署就能呼叫的模型 | Foundry 有 instant access 和 Auto 兩種預覽功能，不必部署就能呼叫模型。Instant access 只在 West US 3，Auto 在日本兩區也能用，而且一律以 `GlobalStandard` 方式處理資料。[限制部署類型不會關閉 instant access](lab-results.md#這次限制部署-sku擋不住-instant-access)。不需要這兩種功能時，把帳戶的 `properties.instant.modelAllowList` 設成 `[]`。[Instant access][instant]、[Auto][auto]、[Auto 支援區域][router-regions] |
 | Agent 的儲存位置 | 使用 standard setup 時，對話、檔案和索引會存在機關自己的 Cosmos DB、Storage 和 AI Search，這些資源也要一起檢查。[Agent standard setup][agent-standard] |
-| Agent 的對外連線 | Azure Policy 只檢查設定，不會替你建立限制。這項稽核仍是預覽版，支援區域包含日本西部，不包含預設的日本東部。[Agent 對外連線][egress] |
+| Agent 的對外連線 | 先為 hosted agent 設定對外連線限制，再用 Azure Policy 稽核；指派原則不會自動建立限制。這項稽核仍是預覽版，支援日本西部，尚未支援預設的日本東部。[Agent 對外連線][egress] |
 
 ## 兩級都要由機關自己處理的事項
 
