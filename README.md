@@ -1,29 +1,38 @@
 # 人工智慧應用內控參考
 
-先由機關確認資料分級，再選擇對應的操作指南。**套用 Azure Policy 只會檢查部分設定，不代表機關已符合內控要求。**本專案是非官方實作參考，未經法律審查，不能取代法規、契約或機關規範。分級與使用環境以[數位發展部範本第六至八點][moda]為準。
+協助政府機關依[數位發展部範本][moda]使用 AI：先看資料屬於哪一級，再照步驟設定 Microsoft Foundry，並用 Azure Policy 檢查設定。
 
-| 你的資料 | 從這裡開始 |
+| 你的資料 | 怎麼做 |
 | --- | --- |
-| 低度機敏，且機關已確認符合範本的「非機敏」定義 | [低度機敏／非機敏操作指南](platforms/azure/user-guide.md#低度機敏非機敏)。可使用開放環境；仍須依機關規範選用服務、保護資料與覆核產出。 |
-| 中度機敏，例如一般個資、一般公務機密 | [中度機敏操作指南](platforms/azure/user-guide.md#中度機敏)。先確認封閉式環境，或查明服務與契約能否滿足機關可控之開放環境的條件。 |
-| 高度機敏、分級不明，或依法不得交給 AI | 不走這兩條路徑。高度機敏只能用封閉式環境；分級不明先請權責單位判定；依法禁止的資料不可交給 AI。 |
+| **低度機敏**（範本稱「非機敏」）：沒有列機密等級，而且可以對外提供或公開 | 可以使用開放環境，產出由人確認。[看低度機敏步驟](platforms/azure/user-guide.md#低度機敏非機敏) |
+| **中度機敏**：一般個資、一般公務機密、依法應保密或涉及業務的機敏資訊 | 只能用封閉式環境，或機關可控之開放環境。[看中度機敏步驟](platforms/azure/user-guide.md#中度機敏) |
+| **高度機敏**：國家機密、病歷等特種個資 | 只能用封閉式環境，不適用本專案的步驟。 |
 
-「低度機敏」是本文方便查找的說法；[數位發展部範本][moda]只有「非機敏」、「中度機敏」及「高度機敏」。機關自訂的低度機敏不會自動等於非機敏。
+分級依據是[範本第六點與第八點][moda]。機關內部稱為「低度機敏」的資料，若含有個資或業務機敏資訊，仍屬中度機敏。
 
-## 一次匯入原則
+本專案是非官方參考，未經法律審查。Azure 檢查全部通過，也不代表機關已符合範本；契約、分級和人工覆核仍要由機關完成。
+
+## 開啟 Azure 檢查
 
 [![部署至 Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fpichuang%2Fmoda-ai-internal-control%2Fmain%2Fplatforms%2Fazure%2Ftemplates%2Fazuredeploy.json)
 
-[訂用帳戶範本](platforms/azure/templates/azuredeploy.bicep)會建立 2 個自訂原則及 2 組原則（Azure 稱為 initiative）。**兩組預設都不指派**。開啟任一組會稽核整個訂用帳戶；不會阻擋部署、修正資源或建立 Foundry 服務。部署前先看[權限及步驟](platforms/azure/user-guide.md#共同準備)。
+先看[操作步驟](platforms/azure/user-guide.md#開啟檢查)再按。範本只列出不符合的設定，不會阻擋部署、修改資源或建立 Foundry。預設只匯入規則，要把資料等級對應的開關設為 `true` 才會開始檢查。
 
-中度機敏的資源區域預設為 `taiwannorth`、`japaneast`、`japanwest`；兩組模型發行者預設為 `microsoft`、`openai`、`anthropic`。這是[範本參數](platforms/azure/templates/README.md#參數表)，不是機關核准清單。使用前先核對[區域、資料處理及模型條款](platforms/azure/configuration.md#區域與模型怎麼選)。
+最常調整的兩個預設值：
 
-## 參考資料
+| 參數 | 預設值 | 意思 |
+| --- | --- | --- |
+| `allowedLocations` | `taiwannorth`、`japaneast`、`japanwest` | Azure 資源可以放在哪些區域，只用於中度機敏 |
+| `allowedPublishers` | `microsoft`、`openai`、`anthropic` | 可以使用哪些廠商的模型 |
 
-- [範本分析](docs/template-analysis.md)：分級、使用環境與治理要求。
-- [平台設定清單](platforms/azure/configuration.md)：環境、資料處理及人工管控。
-- [Azure Policy 策略與自訂原則](platforms/azure/policy.md)：原則定義、效果與限制。
-- [個別原則的測試紀錄](platforms/azure/lab-results.md)：測試方法及結果。
-- [維護與延伸指南](AGENTS.md)：來源檔、重建方式與 fork 後的修改。
+這是起始值，不是核准清單。台灣北部目前不能放 Foundry，Claude 也不符合中度機敏的預設檢查，原因見[區域與模型怎麼選](platforms/azure/configuration.md#區域與模型怎麼選)。全部參數見[參數表](platforms/azure/templates/README.md#參數表)。
+
+## 其他文件
+
+- [範本分析](docs/template-analysis.md)：範本對資料、環境和治理的要求。
+- [Foundry 設定清單](platforms/azure/configuration.md)：區域、模型，以及要由人確認的事。
+- [Azure Policy 說明](platforms/azure/policy.md)：每條原則的用途與限制，給維護者看。
+- [測試紀錄](platforms/azure/lab-results.md)：個別原則的測試方法與結果。
+- [維護指南](AGENTS.md)：修改、重建和 fork 後要改的地方。
 
 [moda]: https://www-api.moda.gov.tw/File/Get/moda/zh-tw/ZV5AKaZ9MUP4uWr

@@ -2,7 +2,7 @@
 
 Azure Policy 是檢查設定的工具；[數位發展部範本](../../docs/template-analysis.md)沒有指定使用它。只想部署原則時，請先看[操作指南](user-guide.md)。以下按 [Azure Policy 公開定義](https://github.com/Azure/azure-policy/tree/f00a11f/built-in-policies)列出各原則用途；個別測試方式與結果見[測試紀錄](lab-results.md)。
 
-可使用[訂用帳戶範本](../../README.md#一次匯入原則)一次建立兩個自訂原則與兩個 initiative。非機敏 initiative 包含 4 個內建原則；中度機敏 initiative 包含 21 個內建原則及 2 個自訂原則。工具與出站 Preview 原則也包含在中度機敏 initiative。
+可使用[訂用帳戶範本](../../README.md#開啟-azure-檢查)一次建立兩個自訂原則與兩個 initiative。非機敏 initiative 包含 4 個內建原則；中度機敏 initiative 包含 21 個內建原則及 2 個自訂原則。工具與出站 Preview 原則也包含在中度機敏 initiative。
 
 ## 指派策略
 
@@ -19,7 +19,7 @@ Microsoft.CognitiveServices.Data 模式的模型與工具原則，其豁免範�
 | Private Link | `d6759c02-b87f-42b7-892e-71b3f471d782` | Audit，沒有 Deny 效果。 |
 | 診斷紀錄 | `1b4d1c4e-934c-4703-944c-27c82c06bebb` | 僅檢查是否有日誌設定，不證明類別啟用或傳到指定目的地。 |
 | 日誌送 Log Analytics | `55d1f543-d1b0-4811-9663-d6d0dbc6326d` | 範本指定 AuditIfNotExists，要求啟用 `audit` 類別群組並停用 `allLogs`；既有資源若啟用 `allLogs` 或個別診斷類別，可能被判為不合規。原則定義預設 DeployIfNotExists；若改用該效果，須為指派新增受控識別、location 與 Log Analytics Contributor 角色。 |
-| 核准模型 | `aafe3651-cb78-4f68-9f81-e7e41509110f` | 發行者或資產 ID 任一符合即放行；僅允許特定模型時將發行者清單留空。租用戶實測拒絕未核准模型時回 HTTP 400 `InvalidResourceProperties`，不是 HTTP 403 `RequestDisallowedByPolicy`。 |
+| 核准模型 | `aafe3651-cb78-4f68-9f81-e7e41509110f` | 發行者或資產 ID 任一符合即放行，名稱區分大小寫；僅允許特定模型時將發行者清單留空。租用戶實測拒絕未核准模型時回 HTTP 400 `InvalidResourceProperties`，不是 HTTP 403 `RequestDisallowedByPolicy`。 |
 | 禁止 Preview 模型 | `8791d062-ba96-4c34-b604-8538f7e30ca0` | 評估 `denyPreviewModels=true`。租用戶實測拒絕 Preview 模型時回 HTTP 400 `InvalidResourceProperties`，不是 HTTP 403 `RequestDisallowedByPolicy`。 |
 | 資源區域 | `e56962a6-4747-49cd-b67b-bf8b01975c4c` | 只管資源位置，不保證推論處理地點。 |
 | Storage 停用公用存取／共用金鑰 | `b2982f36-99f2-4db5-8eff-283140c09693`／`8c6a50c6-9ffd-4ae7-986f-5fa6111f9a54` | 公用存取 Deny 可能與資料集上傳對選定網路的需求衝突。 |
@@ -32,11 +32,9 @@ Microsoft.CognitiveServices.Data 模式的模型與工具原則，其豁免範�
 | Hosted agent 出站目的地 | `d279dbb1-e60e-4ca0-8c2f-cc7a0f46166b` | Preview；Audit，需設定允許目的地。 |
 | Responsible AI 出站目的地 | `0cfd954d-079f-447f-91bf-89889e9d1de0` | Preview；Audit，需設定允許目的地。 |
 
-兩個模型部署內建原則各只實測拒絕 1 次，且未在原則生效期間確認核准模型仍可部署；錯誤碼與測試限制詳見[租用戶實測結果](lab-results.md)。
-
 發行者與資產 ID 的填法見[參數表](templates/README.md#參數表)。原則比對模型部署設定，不能用來判斷模型處理地點、第三方條款或實際出站流量；見[平台設定清單](configuration.md)。
 
-租用戶實測中，只啟用 Audit 類別的一個帳戶顯示診斷設定合規，完全沒有診斷設定的帳戶不合規；實測原文未記載使用哪個內建定義，不能將該結果歸因於上表 `1b4d1c4e`、`55d1f543` 或其他特定定義。合規不代表各診斷類別都已啟用。詳見[租用戶實測結果](lab-results.md)。
+診斷紀錄顯示合規，不代表每一類紀錄都已啟用。見[測試紀錄](lab-results.md#合規結果怎麼看)。
 
 [Modify](https://learn.microsoft.com/azure/governance/policy/concepts/effect-modify#skipped-modification) 可以改寫新建與更新請求，但在定期評估中不會改動既有資源；要修正既有資源，需要另外執行補救工作。範本本身只做稽核，不使用 Modify。公用存取的個別測試見[測試結果](lab-results.md#公用網路存取)。
 
@@ -76,7 +74,7 @@ az policy definition create \
 
 核准或禁止工具、hosted agent 出站政策為 Preview，建議先 Audit。工具原則不檢查 hosted agent 程式碼，也不評估 Copilot harness 的 prompt agent；runtime 阻擋需另設 `toolControls`。`approvedToolTypes`、`approvedMcpEndpoints`、`approvedMcpConnectors` 預設空白，會使帶工具的 agent 全部不合規；`deniedToolTypes`、`deniedMcpEndpoints`、`deniedMcpConnectors` 預設空白，則不會命中封鎖。核准 `mcp` 類型可能放行所有 MCP 工具。
 
-範本若指派中度機敏原則組，區域與周邊服務規則會檢查整個訂用帳戶內適用的資源，不只 Foundry。改回 `assign*=false` 不會刪除指派；停止稽核請依[回復步驟](user-guide.md#回復)操作。
+範本若指派中度機敏原則組，區域與周邊服務規則會檢查整個訂用帳戶內適用的資源，不只 Foundry。改回 `assign*=false` 不會刪除指派；停止稽核請依[回復步驟](user-guide.md#停止檢查)操作。
 
 Policy 無法取代[機關自己的管控](configuration.md#兩級都要由機關自己處理的事項)。若由 Audit 改為 Deny、Modify 或 DeployIfNotExists，先在測試範圍核對影響；Modify 和 DeployIfNotExists [需要配置指派的受控識別和權限](https://learn.microsoft.com/en-us/azure/governance/policy/how-to/remediate-resources)。
 

@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.36.1.42791",
-      "templateHash": "5135264973787256846"
+      "templateHash": "4266086355412416876"
     }
   },
   "parameters": {
@@ -44,12 +44,15 @@
     "allowedPublishers": {
       "type": "array",
       "defaultValue": [
+        "Microsoft",
+        "OpenAI",
+        "Anthropic",
         "microsoft",
         "openai",
         "anthropic"
       ],
       "metadata": {
-        "description": "允許的模型發行者。只想核准個別模型時，請清空此清單，改填模型資產 ID。"
+        "description": "允許的模型發行者。名稱區分大小寫，預設同時列出模型目錄的寫法與全小寫。只想核准個別模型時，請清空此清單，改填模型資產 ID。"
       }
     },
     "allowedAssetIds": {
@@ -171,13 +174,16 @@
           "allowedPublishers": {
             "type": "Array",
             "defaultValue": [
+              "Microsoft",
+              "OpenAI",
+              "Anthropic",
               "microsoft",
               "openai",
               "anthropic"
             ],
             "metadata": {
               "displayName": "允許的模型發行者",
-              "description": "模型的發行者或資產 ID 任一命中即符合這條原則。兩份清單都空白時，受此原則評估的模型都不合規。"
+              "description": "名稱區分大小寫，請照模型目錄填寫。模型的發行者或資產 ID 任一命中即符合這條原則；兩份清單都空白時，受此原則評估的模型都不合規。"
             }
           },
           "allowedAssetIds": {
@@ -247,13 +253,16 @@
           "allowedPublishers": {
             "type": "Array",
             "defaultValue": [
+              "Microsoft",
+              "OpenAI",
+              "Anthropic",
               "microsoft",
               "openai",
               "anthropic"
             ],
             "metadata": {
               "displayName": "允許的模型發行者",
-              "description": "模型的發行者或資產 ID 任一命中即符合這條原則。兩份清單都空白時，受此原則評估的模型都不合規。"
+              "description": "名稱區分大小寫，請照模型目錄填寫。模型的發行者或資產 ID 任一命中即符合這條原則；兩份清單都空白時，受此原則評估的模型都不合規。"
             }
           },
           "allowedAssetIds": {

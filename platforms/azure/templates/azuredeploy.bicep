@@ -16,8 +16,11 @@ param allowedLocations array = [
   'japanwest'
 ]
 
-@description('允許的模型發行者。只想核准個別模型時，請清空此清單，改填模型資產 ID。')
+@description('允許的模型發行者。名稱區分大小寫，預設同時列出模型目錄的寫法與全小寫。只想核准個別模型時，請清空此清單，改填模型資產 ID。')
 param allowedPublishers array = [
+  'Microsoft'
+  'OpenAI'
+  'Anthropic'
   'microsoft'
   'openai'
   'anthropic'

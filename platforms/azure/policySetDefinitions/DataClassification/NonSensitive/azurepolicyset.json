@@ -7,13 +7,16 @@
       "allowedPublishers": {
         "type": "Array",
         "defaultValue": [
+          "Microsoft",
+          "OpenAI",
+          "Anthropic",
           "microsoft",
           "openai",
           "anthropic"
         ],
         "metadata": {
           "displayName": "允許的模型發行者",
-          "description": "模型的發行者或資產 ID 任一命中即符合這條原則。兩份清單都空白時，受此原則評估的模型都不合規。"
+          "description": "名稱區分大小寫，請照模型目錄填寫。模型的發行者或資產 ID 任一命中即符合這條原則；兩份清單都空白時，受此原則評估的模型都不合規。"
         }
       },
       "allowedAssetIds": {

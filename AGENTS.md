@@ -28,8 +28,8 @@ git diff --exit-code
 
 ## Fork 後檢查
 
-- 在 `README.md` 更新 Deploy to Azure 按鈕與範本 raw URL，指向自己的儲存庫及主分支。
-- 更改原則、initiative 與指派名稱前綴：同步檢查 `README.md` 的清理範例、`platforms/azure/templates/azuredeploy.bicep`、`platforms/azure/policySetDefinitions/DataClassification/NonSensitive/azurepolicyset.json`、`platforms/azure/policySetDefinitions/DataClassification/ModerateSensitive/azurepolicyset.json`、`platforms/azure/policyAssignments/DataClassification/NonSensitive/azurepolicyassignment.json`、`platforms/azure/policyAssignments/DataClassification/ModerateSensitive/azurepolicyassignment.json`、`platforms/azure/policy.md` 及兩份自訂原則 README 的 CLI 名稱。
+- 在 `README.md` 更新 Deploy to Azure 按鈕與範本 raw URL，並在 `platforms/azure/user-guide.md` 更新 `git clone` 網址，指向自己的儲存庫及主分支。
+- 更改原則、initiative 與指派名稱前綴：同步檢查 `platforms/azure/templates/README.md` 的清理範例、`platforms/azure/user-guide.md` 的 `ASSIGNMENT`、`platforms/azure/templates/azuredeploy.bicep`、`platforms/azure/policySetDefinitions/DataClassification/NonSensitive/azurepolicyset.json`、`platforms/azure/policySetDefinitions/DataClassification/ModerateSensitive/azurepolicyset.json`、`platforms/azure/policyAssignments/DataClassification/NonSensitive/azurepolicyassignment.json`、`platforms/azure/policyAssignments/DataClassification/ModerateSensitive/azurepolicyassignment.json`、`platforms/azure/policy.md` 及兩份自訂原則 README 的 CLI 名稱。
 - 調整允許 SKU：`platforms/azure/policyDefinitions/Foundry/Deployment/AllowedDeploymentSkus/azurepolicy.json`。
 - 調整允許區域、模型發行者與資產 ID、Agent 工具及出站目的地：`platforms/azure/policySetDefinitions/DataClassification/ModerateSensitive/azurepolicyset.json`；範本參數及指派傳遞也要同步更新 `platforms/azure/templates/azuredeploy.bicep`。工具清單須在 `approvedTools`／`deniedTools` 引用中對照並設定內建原則參數。
 - 調整診斷目的地：`platforms/azure/policySetDefinitions/DataClassification/ModerateSensitive/azurepolicyset.json` 的 `logAnalyticsResourceId` 參數映射，以及 `platforms/azure/templates/azuredeploy.bicep`。
