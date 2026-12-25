@@ -1,0 +1,281 @@
+{
+  "properties": {
+    "displayName": "人工智慧內控：中度機敏",
+    "description": "供中度機敏資料使用的初始稽核原則集合；僅供技術參考。",
+    "policyType": "Custom",
+    "parameters": {
+      "allowedPublishers": {
+        "type": "Array",
+        "defaultValue": [],
+        "metadata": {
+          "displayName": "允許的模型發行者",
+          "description": "空清單會使所有模型不合規。"
+        }
+      },
+      "allowedAssetIds": {
+        "type": "Array",
+        "defaultValue": [],
+        "metadata": {
+          "displayName": "允許的模型資產 ID",
+          "description": "列出核准的模型資產 ID。"
+        }
+      },
+      "allowedLocations": {
+        "type": "Array",
+        "defaultValue": [],
+        "metadata": {
+          "displayName": "允許的資源區域",
+          "description": "資源區域清單；空清單會使所有受管資源不合規。"
+        }
+      },
+      "logAnalyticsResourceId": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Log Analytics 工作區完整資源 ID",
+          "description": "診斷原則檢查目標工作區。"
+        }
+      },
+      "permittedDestinations": {
+        "type": "Array",
+        "defaultValue": [],
+        "metadata": {
+          "displayName": "允許的 Agent 出站目的地",
+          "description": "依組織核准清單提供目的地。"
+        }
+      }
+    },
+    "policyDefinitions": [
+      {
+        "policyDefinitionReferenceId": "disableKeys",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/71ef260a-8f18-47b7-abcb-62d0673d94dc",
+        "parameters": {
+          "effect": {
+            "value": "Audit"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "diagnosticLogs",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/1b4d1c4e-934c-4703-944c-27c82c06bebb",
+        "parameters": {
+          "effect": {
+            "value": "AuditIfNotExists"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "approvedModels",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/aafe3651-cb78-4f68-9f81-e7e41509110f",
+        "parameters": {
+          "effect": {
+            "value": "Audit"
+          },
+          "allowedPublishers": {
+            "value": "[parameters('allowedPublishers')]"
+          },
+          "allowedAssetIds": {
+            "value": "[parameters('allowedAssetIds')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "modelEligibility",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/8791d062-ba96-4c34-b604-8538f7e30ca0",
+        "parameters": {
+          "effect": {
+            "value": "Audit"
+          },
+          "denyPreviewModels": {
+            "value": true
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "privateLink",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/d6759c02-b87f-42b7-892e-71b3f471d782",
+        "parameters": {
+          "effect": {
+            "value": "Audit"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "logsToWorkspace",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/55d1f543-d1b0-4811-9663-d6d0dbc6326d",
+        "parameters": {
+          "effect": {
+            "value": "AuditIfNotExists"
+          },
+          "categoryGroup": {
+            "value": "audit"
+          },
+          "logAnalytics": {
+            "value": "[parameters('logAnalyticsResourceId')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "cosmosDisableKeys",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/5450f5bd-9c72-4390-a9c4-a7aba4edfdd2",
+        "parameters": {
+          "effect": {
+            "value": "Audit"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "allowedLocations",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/e56962a6-4747-49cd-b67b-bf8b01975c4c",
+        "parameters": {
+          "effect": {
+            "value": "Audit"
+          },
+          "listOfAllowedLocations": {
+            "value": "[parameters('allowedLocations')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "storagePublicNetwork",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/b2982f36-99f2-4db5-8eff-283140c09693",
+        "parameters": {
+          "effect": {
+            "value": "Audit"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "storageSharedKey",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/8c6a50c6-9ffd-4ae7-986f-5fa6111f9a54",
+        "parameters": {
+          "effect": {
+            "value": "Audit"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "cosmosPublicNetwork",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/797b37f7-06b8-444c-b1ad-fc62867f335a",
+        "parameters": {
+          "effect": {
+            "value": "Audit"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "searchPublicNetwork",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/ee980b6d-0eca-4501-8d54-f6290fd512c3",
+        "parameters": {
+          "effect": {
+            "value": "Audit"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "searchDisableKeys",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/6300012e-e9a4-4649-b41f-a85f5c43be91",
+        "parameters": {
+          "effect": {
+            "value": "Audit"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "vaultPurgeProtection",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/0b60c0b2-2dc2-4e1c-b5c9-abbed971de53",
+        "parameters": {
+          "effect": {
+            "value": "Audit"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "vaultPrivateLink",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/a6abeaec-4d90-4a02-805f-6b26c4d3fbe9",
+        "parameters": {
+          "audit_effect": {
+            "value": "Audit"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "insightsPublicNetwork",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/1bc02227-0cb6-4e11-8f53-eb0b22eab7e8",
+        "parameters": {
+          "effect": {
+            "value": "Audit"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "insightsEntra",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/199d5677-e4d9-4264-9465-efe1839c06bd",
+        "parameters": {
+          "effect": {
+            "value": "Audit"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "approvedTools",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/e7352ad2-6c86-4a07-9573-47f67b557ba8",
+        "parameters": {
+          "effect": {
+            "value": "Audit"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "deniedTools",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/7740c22b-07ef-4bac-9f5a-e38d188f80b7",
+        "parameters": {
+          "effect": {
+            "value": "Audit"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "hostedAgentEgress",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/d279dbb1-e60e-4ca0-8c2f-cc7a0f46166b",
+        "parameters": {
+          "effect": {
+            "value": "Audit"
+          },
+          "permittedDestinations": {
+            "value": "[parameters('permittedDestinations')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "raiEgress",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/0cfd954d-079f-447f-91bf-89889e9d1de0",
+        "parameters": {
+          "effect": {
+            "value": "Audit"
+          },
+          "permittedDestinations": {
+            "value": "[parameters('permittedDestinations')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "allowedDeploymentSkus",
+        "policyDefinitionId": "__ALLOWED_SKUS_POLICY_ID__",
+        "parameters": {
+          "effect": {
+            "value": "Audit"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "disablePublicNetwork",
+        "policyDefinitionId": "__DISABLE_PUBLIC_NETWORK_POLICY_ID__",
+        "parameters": {
+          "effect": {
+            "value": "Audit"
+          }
+        }
+      }
+    ]
+  }
+}

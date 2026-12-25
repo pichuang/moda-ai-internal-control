@@ -1,0 +1,24 @@
+{
+  "if": {
+    "allOf": [
+      {
+        "field": "type",
+        "equals": "Microsoft.CognitiveServices/accounts"
+      },
+      {
+        "field": "kind",
+        "in": [
+          "AIServices",
+          "OpenAI"
+        ]
+      },
+      {
+        "field": "Microsoft.CognitiveServices/accounts/publicNetworkAccess",
+        "notEquals": "Disabled"
+      }
+    ]
+  },
+  "then": {
+    "effect": "[parameters('effect')]"
+  }
+}

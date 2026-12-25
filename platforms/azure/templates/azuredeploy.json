@@ -1,0 +1,586 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.36.1.42791",
+      "templateHash": "10745541522725729261"
+    }
+  },
+  "parameters": {
+    "assignNonSensitive": {
+      "type": "bool",
+      "defaultValue": false,
+      "metadata": {
+        "description": "在本訂用帳戶指派非機敏 initiative。"
+      }
+    },
+    "assignModerateSensitive": {
+      "type": "bool",
+      "defaultValue": false,
+      "metadata": {
+        "description": "在本訂用帳戶指派中度機敏 initiative。"
+      }
+    },
+    "logAnalyticsResourceId": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Log Analytics 工作區完整資源 ID。指派中度機敏 initiative 時必填。"
+      }
+    },
+    "allowedLocations": {
+      "type": "array",
+      "defaultValue": [],
+      "metadata": {
+        "description": "允許的資源區域；空清單會使受管資源顯示不合規。"
+      }
+    },
+    "allowedPublishers": {
+      "type": "array",
+      "defaultValue": [],
+      "metadata": {
+        "description": "允許的模型發行者。"
+      }
+    },
+    "allowedAssetIds": {
+      "type": "array",
+      "defaultValue": [],
+      "metadata": {
+        "description": "允許的模型資產 ID。"
+      }
+    },
+    "permittedDestinations": {
+      "type": "array",
+      "defaultValue": [],
+      "metadata": {
+        "description": "允許的 Agent 出站目的地。"
+      }
+    }
+  },
+  "variables": {
+    "$fxv#0": {
+      "properties": {
+        "displayName": "Foundry 模型部署 SKU 允許清單",
+        "description": "稽核不在核准清單中的模型部署 SKU。",
+        "policyType": "Custom",
+        "mode": "All",
+        "metadata": {
+          "version": "1.0.0",
+          "category": "Microsoft Foundry"
+        },
+        "parameters": {
+          "allowedSkus": {
+            "type": "Array",
+            "defaultValue": [
+              "Standard",
+              "ProvisionedManaged"
+            ]
+          },
+          "effect": {
+            "type": "String",
+            "defaultValue": "Audit",
+            "allowedValues": [
+              "Audit",
+              "Deny",
+              "Disabled"
+            ]
+          }
+        },
+        "policyRule": {
+          "if": {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.CognitiveServices/accounts/deployments"
+              },
+              {
+                "field": "Microsoft.CognitiveServices/accounts/deployments/sku.name",
+                "notIn": "[[parameters('allowedSkus')]"
+              }
+            ]
+          },
+          "then": {
+            "effect": "[[parameters('effect')]"
+          }
+        }
+      }
+    },
+    "$fxv#1": {
+      "properties": {
+        "displayName": "Foundry 停用公用網路存取",
+        "description": "稽核 Microsoft Foundry 帳戶是否停用公用網路存取。",
+        "policyType": "Custom",
+        "mode": "Indexed",
+        "metadata": {
+          "version": "1.0.0",
+          "category": "Microsoft Foundry"
+        },
+        "parameters": {
+          "effect": {
+            "type": "String",
+            "defaultValue": "Audit",
+            "allowedValues": [
+              "Audit",
+              "Deny",
+              "Disabled"
+            ]
+          }
+        },
+        "policyRule": {
+          "if": {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.CognitiveServices/accounts"
+              },
+              {
+                "field": "kind",
+                "in": [
+                  "AIServices",
+                  "OpenAI"
+                ]
+              },
+              {
+                "field": "Microsoft.CognitiveServices/accounts/publicNetworkAccess",
+                "notEquals": "Disabled"
+              }
+            ]
+          },
+          "then": {
+            "effect": "[[parameters('effect')]"
+          }
+        }
+      }
+    },
+    "$fxv#2": {
+      "properties": {
+        "displayName": "人工智慧內控：非機敏",
+        "description": "供非機敏資料使用的初始稽核原則集合。",
+        "policyType": "Custom",
+        "parameters": {
+          "allowedPublishers": {
+            "type": "Array",
+            "defaultValue": [],
+            "metadata": {
+              "displayName": "允許的模型發行者",
+              "description": "空清單會使所有模型不合規。"
+            }
+          },
+          "allowedAssetIds": {
+            "type": "Array",
+            "defaultValue": [],
+            "metadata": {
+              "displayName": "允許的模型資產 ID",
+              "description": "列出核准的模型資產 ID。"
+            }
+          }
+        },
+        "policyDefinitions": [
+          {
+            "policyDefinitionReferenceId": "disableKeys",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/71ef260a-8f18-47b7-abcb-62d0673d94dc",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "diagnosticLogs",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/1b4d1c4e-934c-4703-944c-27c82c06bebb",
+            "parameters": {
+              "effect": {
+                "value": "AuditIfNotExists"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "approvedModels",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/aafe3651-cb78-4f68-9f81-e7e41509110f",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              },
+              "allowedPublishers": {
+                "value": "[[parameters('allowedPublishers')]"
+              },
+              "allowedAssetIds": {
+                "value": "[[parameters('allowedAssetIds')]"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "modelEligibility",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/8791d062-ba96-4c34-b604-8538f7e30ca0",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              },
+              "denyPreviewModels": {
+                "value": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    "$fxv#3": {
+      "properties": {
+        "displayName": "人工智慧內控：中度機敏",
+        "description": "供中度機敏資料使用的初始稽核原則集合；僅供技術參考。",
+        "policyType": "Custom",
+        "parameters": {
+          "allowedPublishers": {
+            "type": "Array",
+            "defaultValue": [],
+            "metadata": {
+              "displayName": "允許的模型發行者",
+              "description": "空清單會使所有模型不合規。"
+            }
+          },
+          "allowedAssetIds": {
+            "type": "Array",
+            "defaultValue": [],
+            "metadata": {
+              "displayName": "允許的模型資產 ID",
+              "description": "列出核准的模型資產 ID。"
+            }
+          },
+          "allowedLocations": {
+            "type": "Array",
+            "defaultValue": [],
+            "metadata": {
+              "displayName": "允許的資源區域",
+              "description": "資源區域清單；空清單會使所有受管資源不合規。"
+            }
+          },
+          "logAnalyticsResourceId": {
+            "type": "String",
+            "metadata": {
+              "displayName": "Log Analytics 工作區完整資源 ID",
+              "description": "診斷原則檢查目標工作區。"
+            }
+          },
+          "permittedDestinations": {
+            "type": "Array",
+            "defaultValue": [],
+            "metadata": {
+              "displayName": "允許的 Agent 出站目的地",
+              "description": "依組織核准清單提供目的地。"
+            }
+          }
+        },
+        "policyDefinitions": [
+          {
+            "policyDefinitionReferenceId": "disableKeys",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/71ef260a-8f18-47b7-abcb-62d0673d94dc",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "diagnosticLogs",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/1b4d1c4e-934c-4703-944c-27c82c06bebb",
+            "parameters": {
+              "effect": {
+                "value": "AuditIfNotExists"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "approvedModels",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/aafe3651-cb78-4f68-9f81-e7e41509110f",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              },
+              "allowedPublishers": {
+                "value": "[[parameters('allowedPublishers')]"
+              },
+              "allowedAssetIds": {
+                "value": "[[parameters('allowedAssetIds')]"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "modelEligibility",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/8791d062-ba96-4c34-b604-8538f7e30ca0",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              },
+              "denyPreviewModels": {
+                "value": true
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "privateLink",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/d6759c02-b87f-42b7-892e-71b3f471d782",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "logsToWorkspace",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/55d1f543-d1b0-4811-9663-d6d0dbc6326d",
+            "parameters": {
+              "effect": {
+                "value": "AuditIfNotExists"
+              },
+              "categoryGroup": {
+                "value": "audit"
+              },
+              "logAnalytics": {
+                "value": "[[parameters('logAnalyticsResourceId')]"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "cosmosDisableKeys",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/5450f5bd-9c72-4390-a9c4-a7aba4edfdd2",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "allowedLocations",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/e56962a6-4747-49cd-b67b-bf8b01975c4c",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              },
+              "listOfAllowedLocations": {
+                "value": "[[parameters('allowedLocations')]"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "storagePublicNetwork",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/b2982f36-99f2-4db5-8eff-283140c09693",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "storageSharedKey",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/8c6a50c6-9ffd-4ae7-986f-5fa6111f9a54",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "cosmosPublicNetwork",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/797b37f7-06b8-444c-b1ad-fc62867f335a",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "searchPublicNetwork",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/ee980b6d-0eca-4501-8d54-f6290fd512c3",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "searchDisableKeys",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/6300012e-e9a4-4649-b41f-a85f5c43be91",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "vaultPurgeProtection",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/0b60c0b2-2dc2-4e1c-b5c9-abbed971de53",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "vaultPrivateLink",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/a6abeaec-4d90-4a02-805f-6b26c4d3fbe9",
+            "parameters": {
+              "audit_effect": {
+                "value": "Audit"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "insightsPublicNetwork",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/1bc02227-0cb6-4e11-8f53-eb0b22eab7e8",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "insightsEntra",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/199d5677-e4d9-4264-9465-efe1839c06bd",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "approvedTools",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/e7352ad2-6c86-4a07-9573-47f67b557ba8",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "deniedTools",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/7740c22b-07ef-4bac-9f5a-e38d188f80b7",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "hostedAgentEgress",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/d279dbb1-e60e-4ca0-8c2f-cc7a0f46166b",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              },
+              "permittedDestinations": {
+                "value": "[[parameters('permittedDestinations')]"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "raiEgress",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/0cfd954d-079f-447f-91bf-89889e9d1de0",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              },
+              "permittedDestinations": {
+                "value": "[[parameters('permittedDestinations')]"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "allowedDeploymentSkus",
+            "policyDefinitionId": "__ALLOWED_SKUS_POLICY_ID__",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              }
+            }
+          },
+          {
+            "policyDefinitionReferenceId": "disablePublicNetwork",
+            "policyDefinitionId": "__DISABLE_PUBLIC_NETWORK_POLICY_ID__",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "$fxv#4": {
+      "name": "ai-nonsensitive",
+      "properties": {
+        "displayName": "人工智慧內控：非機敏",
+        "description": "稽核非機敏資料適用的 Azure 資源原則。",
+        "enforcementMode": "Default",
+        "policyDefinitionId": "__POLICY_SET_DEFINITION_ID__"
+      }
+    },
+    "$fxv#5": {
+      "name": "ai-moderate-sensitive",
+      "properties": {
+        "displayName": "人工智慧內控：中度機敏",
+        "description": "稽核中度機敏資料適用的 Azure 資源原則。",
+        "enforcementMode": "Default",
+        "policyDefinitionId": "__POLICY_SET_DEFINITION_ID__"
+      }
+    },
+    "allowedSkusDefinition": "[variables('$fxv#0')]",
+    "disablePublicNetworkDefinition": "[variables('$fxv#1')]",
+    "nonSensitivePolicySet": "[variables('$fxv#2')]",
+    "moderatePolicySetTemplate": "[variables('$fxv#3')]",
+    "nonSensitiveAssignmentTemplate": "[variables('$fxv#4')]",
+    "moderateAssignmentTemplate": "[variables('$fxv#5')]",
+    "moderatePolicySet": "[json(replace(replace(string(variables('moderatePolicySetTemplate')), '__ALLOWED_SKUS_POLICY_ID__', subscriptionResourceId('Microsoft.Authorization/policyDefinitions', 'foundry-allowed-deployment-skus')), '__DISABLE_PUBLIC_NETWORK_POLICY_ID__', subscriptionResourceId('Microsoft.Authorization/policyDefinitions', 'foundry-disable-public-network')))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Authorization/policyDefinitions",
+      "apiVersion": "2021-06-01",
+      "name": "foundry-allowed-deployment-skus",
+      "properties": "[variables('allowedSkusDefinition').properties]"
+    },
+    {
+      "type": "Microsoft.Authorization/policyDefinitions",
+      "apiVersion": "2021-06-01",
+      "name": "foundry-disable-public-network",
+      "properties": "[variables('disablePublicNetworkDefinition').properties]"
+    },
+    {
+      "type": "Microsoft.Authorization/policySetDefinitions",
+      "apiVersion": "2025-03-01",
+      "name": "ai-nonsensitive",
+      "properties": "[variables('nonSensitivePolicySet').properties]"
+    },
+    {
+      "type": "Microsoft.Authorization/policySetDefinitions",
+      "apiVersion": "2025-03-01",
+      "name": "ai-moderate-sensitive",
+      "properties": "[variables('moderatePolicySet').properties]",
+      "dependsOn": [
+        "[subscriptionResourceId('Microsoft.Authorization/policyDefinitions', 'foundry-allowed-deployment-skus')]",
+        "[subscriptionResourceId('Microsoft.Authorization/policyDefinitions', 'foundry-disable-public-network')]"
+      ]
+    },
+    {
+      "condition": "[parameters('assignNonSensitive')]",
+      "type": "Microsoft.Authorization/policyAssignments",
+      "apiVersion": "2023-04-01",
+      "name": "[variables('nonSensitiveAssignmentTemplate').name]",
+      "properties": "[union(variables('nonSensitiveAssignmentTemplate').properties, createObject('policyDefinitionId', subscriptionResourceId('Microsoft.Authorization/policySetDefinitions', 'ai-nonsensitive'), 'scope', subscription().id, 'parameters', createObject('allowedPublishers', createObject('value', parameters('allowedPublishers')), 'allowedAssetIds', createObject('value', parameters('allowedAssetIds')))))]",
+      "dependsOn": [
+        "[subscriptionResourceId('Microsoft.Authorization/policySetDefinitions', 'ai-nonsensitive')]"
+      ]
+    },
+    {
+      "condition": "[parameters('assignModerateSensitive')]",
+      "type": "Microsoft.Authorization/policyAssignments",
+      "apiVersion": "2023-04-01",
+      "name": "[variables('moderateAssignmentTemplate').name]",
+      "properties": "[union(variables('moderateAssignmentTemplate').properties, createObject('policyDefinitionId', subscriptionResourceId('Microsoft.Authorization/policySetDefinitions', 'ai-moderate-sensitive'), 'scope', subscription().id, 'parameters', createObject('allowedPublishers', createObject('value', parameters('allowedPublishers')), 'allowedAssetIds', createObject('value', parameters('allowedAssetIds')), 'allowedLocations', createObject('value', parameters('allowedLocations')), 'logAnalyticsResourceId', createObject('value', parameters('logAnalyticsResourceId')), 'permittedDestinations', createObject('value', parameters('permittedDestinations')))))]",
+      "dependsOn": [
+        "[subscriptionResourceId('Microsoft.Authorization/policySetDefinitions', 'ai-moderate-sensitive')]"
+      ]
+    }
+  ]
+}

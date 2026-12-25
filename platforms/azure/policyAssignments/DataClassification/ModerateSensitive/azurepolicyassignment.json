@@ -1,0 +1,9 @@
+{
+  "name": "ai-moderate-sensitive",
+  "properties": {
+    "displayName": "人工智慧內控：中度機敏",
+    "description": "稽核中度機敏資料適用的 Azure 資源原則。",
+    "enforcementMode": "Default",
+    "policyDefinitionId": "__POLICY_SET_DEFINITION_ID__"
+  }
+}

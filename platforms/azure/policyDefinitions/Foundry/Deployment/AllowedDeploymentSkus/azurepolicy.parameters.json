@@ -1,0 +1,18 @@
+{
+  "allowedSkus": {
+    "type": "Array",
+    "defaultValue": [
+      "Standard",
+      "ProvisionedManaged"
+    ]
+  },
+  "effect": {
+    "type": "String",
+    "defaultValue": "Audit",
+    "allowedValues": [
+      "Audit",
+      "Deny",
+      "Disabled"
+    ]
+  }
+}
