@@ -30,7 +30,7 @@
 | 檢查項目 | 出現「不符合」時怎麼修 |
 | --- | --- |
 | `disableKeys`：是否已停用金鑰驗證 | 將程式切換至 Microsoft Entra ID，確認可以呼叫模型後，再停用資源金鑰。[停用金鑰][local-auth] |
-| `diagnosticLogs`：是否有診斷設定 | 在 Foundry 資源的「診斷設定」選擇要保存的紀錄與目的地，再到目的地確認紀錄送達；這條原則只檢查有無診斷設定。[診斷紀錄][logging] |
+| `diagnosticLogs`：診斷設定是否有日誌項目 | 在 Foundry 資源的「診斷設定」至少啟用一個日誌類別並選擇目的地，不要只選指標（metrics），再到目的地確認紀錄送達。這條原則只看診斷設定的日誌項目（`logs`），不檢查類別是否啟用，也不檢查紀錄是否送達。[診斷紀錄][logging]、[原則定義][diagnostic-rule] |
 | `approvedModels`：模型是否在核准清單 | 改用核准的模型；若機關已核准這個模型，就把它加進清單。[參數說明](templates/README.md#參數表) |
 | `modelEligibility`：是否用了預覽版模型 | 改用正式版（GA）模型。[模型原則][model-policy] |
 | `allowedLocations`：資源是否放在核准區域 | 若要加進清單，先取得機關核准；否則依資源支援的方式移轉或在核准區域重建。[區域清單的限制](templates/README.md#區域清單管不到什麼) |
@@ -215,6 +215,7 @@ az policy assignment delete --subscription "$SUBSCRIPTION" \
 [logging]: https://learn.microsoft.com/en-us/azure/foundry/how-to/diagnostic-logging
 [private-link]: https://learn.microsoft.com/en-us/azure/foundry/how-to/configure-private-link
 [workspace-id]: https://learn.microsoft.com/en-us/azure/azure-monitor/logs/tutorial-logs-ingestion-api
+[diagnostic-rule]: https://raw.githubusercontent.com/Azure/azure-policy/f00a11f/built-in-policies/policyDefinitions/Azure%20Ai%20Services/DiagnosticLogs_Audit.json
 [workspace-rule]: https://raw.githubusercontent.com/Azure/azure-policy/f00a11f/built-in-policies/policyDefinitions/Monitoring/DS_LA_cognitiveservices-accounts_DINE.json
 [egress]: https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/govern-hosted-agent-egress-azure-policy
 [hosted-egress-rule]: https://raw.githubusercontent.com/Azure/azure-policy/f00a11f/built-in-policies/policyDefinitions/Cognitive%20Services/HostedAgentEgressRestrictions_Audit.json

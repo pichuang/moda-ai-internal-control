@@ -17,7 +17,7 @@ Microsoft.CognitiveServices.Data 模式的模型與工具原則，其豁免範�
 | 停用 AI Services 金鑰 | `71ef260a-8f18-47b7-abcb-62d0673d94dc` | 先 Audit，再評估 Deny。 |
 | 停用公用存取 | `47ba1dd7-28d9-4b07-a8d5-9813bed64e0c` | 預設為 Modify，會改寫新建與更新請求；未納入範本 initiative，避免指派時直接套用 Modify。 |
 | Private Link | `d6759c02-b87f-42b7-892e-71b3f471d782` | Audit，沒有 Deny 效果。 |
-| 診斷紀錄 | `1b4d1c4e-934c-4703-944c-27c82c06bebb` | 僅檢查是否有日誌設定，不證明類別啟用或傳到指定目的地。 |
+| 診斷紀錄 | `1b4d1c4e-934c-4703-944c-27c82c06bebb` | 只看診斷設定的 `logs[*]`，不檢查 `enabled` 或目的地；顯示合規，不證明類別已啟用或紀錄已送達。只收指標（metrics）的設定不能當成已保存日誌。 |
 | 日誌送 Log Analytics | `55d1f543-d1b0-4811-9663-d6d0dbc6326d` | 範本指定 AuditIfNotExists，要求啟用 `audit` 類別群組並停用 `allLogs`；既有資源若啟用 `allLogs` 或個別診斷類別，可能被判為不合規。原則定義預設 DeployIfNotExists；若改用該效果，須為指派新增受控識別、location 與 Log Analytics Contributor 角色。 |
 | 核准模型 | `aafe3651-cb78-4f68-9f81-e7e41509110f` | 發行者或資產 ID 任一符合即放行，名稱區分大小寫；僅允許特定模型時將發行者清單留空。租用戶實測拒絕未核准模型時回 HTTP 400 `InvalidResourceProperties`，不是 HTTP 403 `RequestDisallowedByPolicy`。 |
 | 禁止 Preview 模型 | `8791d062-ba96-4c34-b604-8538f7e30ca0` | 評估 `denyPreviewModels=true`。租用戶實測拒絕 Preview 模型時回 HTTP 400 `InvalidResourceProperties`，不是 HTTP 403 `RequestDisallowedByPolicy`。 |
