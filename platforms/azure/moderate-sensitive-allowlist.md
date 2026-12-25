@@ -60,7 +60,6 @@
 | Microsoft | 在兩級預設的發行者清單內，但上述兩張表的日本東部欄沒有列出符合這兩種部署類型的 Microsoft 發行模型。 |
 | Azure OpenAI 以外的 Azure 直售模型 | 區域表在這兩種部署類型下，所有地區都寫 Not available。[Azure 直售模型表][azure-models] |
 | 合作夥伴與社群模型 | Microsoft Learn 的[合作夥伴區域表][partners]只列 `GlobalStandard` 和 `DataZoneStandard`，不符合中度機敏的兩種預設部署類型。 |
-| Anthropic | 已從預設的發行者清單移除。Claude 未在日本東部提供；支援的 `GlobalStandard` 和部分型號的美國 `DataZoneStandard` 都不符合中度機敏的部署類型檢查。[Claude 區域表][partners]、[Claude 部署類型][claude-types] |
 
 所以照預設值，中度機敏實際能選的只有上面兩張表的 Azure OpenAI 模型。
 
@@ -86,7 +85,6 @@
 [standard-us]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability?tabs=az-americas#standardregional
 [provisioned-us]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability?tabs=az-americas#regional-provisioned-managed
 [partners]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-from-partners#region-availability-by-deployment-type
-[claude-types]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/claude-models#deployment-types-and-regions
 [deployment-types]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types#data-processing-locations
 [quota]: https://learn.microsoft.com/en-us/azure/foundry/openai/quotas-limits#regional-quota-capacity-limits
 [retirement]: https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements#lifecycle-stages
