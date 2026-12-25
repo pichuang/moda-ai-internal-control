@@ -25,7 +25,7 @@
 | `allowedLocations` | `japaneast`（日本東部） | 兩級共用的資源區域檢查；只檢查資源位置，不限制模型的處理地點 |
 | `allowedPublishers` | `Microsoft`、`OpenAI`、`microsoft`、`openai` | 檢查模型的發行者是否在核准清單 |
 
-需要區域型處理時，可從[日本東部支援的模型](platforms/azure/moderate-sensitive-allowlist.md#日本東部有哪些模型)選擇 `Standard` 或區域型預留容量 `ProvisionedManaged`，並確認處理地點及配額。清單的起始值仍須由機關核准。詳見[區域與模型怎麼選](platforms/azure/configuration.md#區域與模型怎麼選)與[參數表](platforms/azure/templates/README.md#參數表)。
+可用的模型依資料分級查[非機敏允許清單](platforms/azure/non-sensitive-allowlist.md)或[中度機敏允許清單](platforms/azure/moderate-sensitive-allowlist.md)，兩份都含日本東部與美國區域。需要區域型處理時，選擇 `Standard` 或區域型預留容量 `ProvisionedManaged`，並確認處理地點及配額。清單的起始值仍須由機關核准。詳見[區域與模型怎麼選](platforms/azure/configuration.md#區域與模型怎麼選)與[參數表](platforms/azure/templates/README.md#參數表)。
 
 ## 其他文件
 

@@ -1,6 +1,6 @@
 # 中度機敏允許清單
 
-Azure OpenAI 提供 `Standard` 和區域型預留容量 `ProvisionedManaged`，可讓提示與回應在機關選定的 Azure 地理區處理。範本預設日本東部；機關核准在美國處理資料後，也可從[美國支援區域](#美國支援區域)選擇。這份清單只涵蓋部分 Azure Policy 稽核項目；資料分級、儲存與處理地點、契約和佐證仍須由機關確認。[中度機敏操作指南](user-guide.md#中度機敏)
+Azure OpenAI 提供 `Standard` 和區域型預留容量 `ProvisionedManaged`，可讓提示與回應在機關選定的 Azure 地理區處理。範本預設日本東部；機關核准在美國處理資料後，也可從[美國支援區域](#美國支援區域)選擇。符合這份清單，只代表通過對應的 Azure Policy 稽核；資料分級、儲存與處理地點、契約和佐證仍須由機關確認。[中度機敏操作指南](user-guide.md#中度機敏)
 
 查詢日期：2026-12-25。部署前請再查 Microsoft Learn，並自行確認訂用帳戶的[配額與區域容量][quota]。
 
@@ -10,7 +10,11 @@ Azure OpenAI 提供 `Standard` 和區域型預留容量 `ProvisionedManaged`，�
 | 模型發行者 `allowedPublishers` | `Microsoft`、`OpenAI`、`microsoft`、`openai` | 依模型卡上的名稱填寫，包含大小寫。預設未另外核准個別模型的資產 ID。 |
 | 模型部署類型 | `Standard`、`ProvisionedManaged` | `Standard` 是區域型按用量計費；`ProvisionedManaged` 是區域型預留容量。兩種類型的提示與回應都在指定的 Azure 地理區處理。[部署類型][deployment-types] |
 
-以下列出 Microsoft Learn 區域表勾選支援的基礎模型版本，排除已退役與退役時程中列為預覽的版本。新部署狀態依[生命週期][retirement]與[退役時程][schedule]：**可以**是正式版（GA）；**可，宜規劃更新**是 Legacy；**限既有客戶**是 Deprecated，只有曾部署過同版本的訂用帳戶可新建部署。官方來源標示不一致時列為**待確認**。
+以下列出 Microsoft Learn 區域表勾選支援的基礎模型版本，排除已退役與退役時程中列為預覽的版本。「能否新部署」依[生命週期][retirement]與[退役時程][schedule]填寫，部署前可用[模型清單指令][model-list]查詢最新狀態：
+
+- **可以**：正式版（GA）。
+- **可，宜規劃更新**：Legacy，已有更新的模型，被淘汰前仍可新部署。
+- **限既有客戶**：Deprecated，只有曾部署過同版本的訂用帳戶可新建部署。
 
 ## 日本東部有哪些模型
 
@@ -77,10 +81,10 @@ Azure OpenAI 提供 `Standard` 和區域型預留容量 `ProvisionedManaged`，�
 | `text-embedding-3-small` | `1` | 美東、美東 2、美西 | 可以 | 2028-02-09 |
 | `text-embedding-ada-002` | `1` | 美東、美中南 | 可以 | 2028-02-09 |
 | `text-embedding-ada-002` | `2` | 美東、美東 2、美中北、美中南、美西、美西 3 | 可以 | 2028-02-09 |
-| `tts-hd` | `001` | 美中北、美西 3 | 待確認 | 2027-01-20 |
+| `tts-hd` | `001` | 美中北、美西 3 | 可以 | 2027-01-20 |
 | `whisper` | `001` | 美東 2、美中北 | 可以 | 2027-02-26 |
 
-`gpt-4o`（`2024-05-13`）的 `Standard` 已於 2026-03-31 退役；同版本的區域型預留容量使用下表的日期。其他已退役的 `Standard` 部署不會因延後的退役日期重新開放。[退役時程註腳][schedule] `tts-hd` 在退役時程列為 GA，[模型目錄][tts-models]仍標為 Preview，請以模型卡確認版本狀態後再部署。
+`gpt-4o`（`2024-05-13`）的 `Standard` 已於 2026-03-31 退役；同版本的區域型預留容量使用下表的日期。其他已退役的 `Standard` 部署不會因延後的退役日期重新開放。[退役時程註腳][schedule] `tts-hd` 在[模型目錄][tts-models]仍標為 Preview；退役時程與 Azure 模型清單都列為 GA，本表依後兩者。
 
 ### 美國 ProvisionedManaged
 
@@ -120,4 +124,5 @@ Microsoft 也在預設的發行者清單內。上述區域的 `Standard` 與 `Pr
 [quota]: https://learn.microsoft.com/en-us/azure/foundry/openai/quotas-limits#regional-quota-capacity-limits
 [retirement]: https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements#lifecycle-stages
 [schedule]: https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule#azure-openai
+[model-list]: https://learn.microsoft.com/en-us/cli/azure/cognitiveservices/model#az-cognitiveservices-model-list
 [tts-models]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure#text-to-speech-models-preview
