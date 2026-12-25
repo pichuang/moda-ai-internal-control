@@ -14,7 +14,7 @@
 | `allowedLocations` | Azure 資源可以放在哪些區域。只用於中度機敏 | `taiwannorth`、`japaneast`、`japanwest` | [區域代碼][regions]，例如 `["japaneast"]` |
 | `allowedPublishers` | 可以使用哪些廠商的模型 | `microsoft`、`openai`、`anthropic`，另含模型目錄的大小寫寫法 | 模型卡上的發行者名稱，例如 `["OpenAI"]`。大小寫要一致 |
 | `allowedAssetIds` | 可以使用哪些特定模型 | 空清單 | 模型卡上的 Model ID，見[只核准特定模型](#只核准特定模型) |
-| `permittedDestinations` | Agent 可以連到哪些外部網址。只用於中度機敏 | 空清單，代表都不核准 | `api.example.com` 或 `api.example.com/public/*`，不加 `https://`。最多 100 項。[填寫規則][egress] |
+| `permittedDestinations` | 檢查 hosted agent 設定允許哪些對外目的地。只用於中度機敏，不會替 Agent 設定連線限制 | 空清單，代表沒有核准任何目的地 | `api.example.com` 或 `api.example.com/public/*`，不加 `https://`、連接埠、查詢字串或片段。只填主機名稱會涵蓋所有路徑。最多 100 項。[填寫規則][egress] |
 
 清單要用方括號和雙引號，例如 `["japaneast","japanwest"]`；空清單填 `[]`。
 
@@ -28,11 +28,11 @@
 
 ### 區域清單管不到什麼
 
-`allowedLocations` 只看資源放在哪裡，不看模型在哪裡處理資料，也不檢查資源群組和沒有固定區域的 `global` 資源。[原則定義][locations]處理地點由部署類型決定，見[區域與模型怎麼選](../configuration.md#區域與模型怎麼選)。
+依[原則定義][locations]，`allowedLocations` 只看資源放在哪裡，不看模型在哪裡處理資料，也不涵蓋資源群組、`global` 資源和 Azure AD B2C 目錄。模型的處理地點另見[區域與模型怎麼選](../configuration.md#區域與模型怎麼選)。
 
 ### 發行者名稱的大小寫
 
-微軟文件說明，這條原則的發行者名稱和模型 ID [區分大小寫][models-doc]；模型目錄的寫法是 `Microsoft`、`OpenAI`、`Anthropic`。預設清單因此同時列出目錄寫法和全小寫，共六個值：
+依[微軟文件][models-doc]，設定時請照模型卡上的發行者名稱或模型 ID 填寫，包含大小寫。範本保留原本的全小寫值，也納入模型卡上的 [`Microsoft`][microsoft-model]、[`OpenAI`][openai-model]、[`Anthropic`][anthropic-model]，共六個值：
 
 ```json
 ["Microsoft","OpenAI","Anthropic","microsoft","openai","anthropic"]
@@ -49,7 +49,7 @@ allowedPublishers = []
 allowedAssetIds   = ["azureml://registries/azure-openai/models/gpt-5.2/versions/1"]
 ```
 
-這樣只核准 `gpt-5.2` 的第 1 版。要核准所有版本，填到模型名稱並以 `/` 結尾，例如 `…/models/gpt-5.2/`；少了結尾的 `/`，名稱開頭相同的其他模型也會通過。兩份清單都空白時，所有模型都會被列為不符合。[填寫範例][models-doc]、[原則定義][models-rule]
+上例是微軟文件的填法：核准指定版本時，複製含版本的完整 Model ID。要核准某模型的所有版本，填到模型名稱並以 `/` 結尾，例如 `…/models/gpt-5.2/`；少了結尾的 `/`，名稱開頭相同的其他模型也會通過。兩份清單都空白時，受此原則評估的模型都會被列為不符合。[填寫範例][models-doc]、[原則定義][models-rule]
 
 ## 完整清理
 
@@ -70,4 +70,7 @@ az policy definition delete --subscription "$SUBSCRIPTION" --name 'foundry-disab
 [locations]: https://raw.githubusercontent.com/Azure/azure-policy/f00a11f/built-in-policies/policyDefinitions/General/AllowedLocations_Deny.json
 [models-rule]: https://raw.githubusercontent.com/Azure/azure-policy/f00a11f/built-in-policies/policyDefinitions/Cognitive%20Services/AllowDeployRegistryModels_Audit.json
 [models-doc]: https://learn.microsoft.com/en-us/azure/foundry/how-to/model-deployment-policy
+[microsoft-model]: https://ai.azure.com/catalog/models/Phi-4
+[openai-model]: https://ai.azure.com/catalog/models/gpt-4.1-mini
+[anthropic-model]: https://ai.azure.com/catalog/models/claude-sonnet-4-5
 [egress]: https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/govern-hosted-agent-egress-azure-policy#set-destination-and-action-requirements

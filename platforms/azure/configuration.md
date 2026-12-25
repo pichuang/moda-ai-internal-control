@@ -6,11 +6,11 @@
 
 選模型時要分開看兩個地點：**資源放在哪裡**由區域決定，**資料在哪裡處理**由部署類型決定。
 
-| 部署類型 | 資料在哪裡處理 | 中度機敏的預設檢查 |
+| 部署類型 | 提示與回應在哪裡處理 | 是否符合中度機敏的部署類型檢查 |
 | --- | --- | --- |
 | `Standard`、`ProvisionedManaged` | 指定的 Azure 地理區內 | 符合 |
 | `DataZoneStandard` 等 Data Zone 類型 | 資料區內。亞太資料區包含多個國家或地區 | 不符合 |
-| `GlobalStandard` 等 Global 類型 | 可能在任何 Azure 區域 | 不符合 |
+| `GlobalStandard` 等 Global 類型 | 可能在模型有部署的任何地理區處理，不限於資源所在的地理區 | 不符合 |
 
 來源：[部署類型與處理地點][deployment-types]、[本專案的部署類型清單][sku-rule]。
 
@@ -20,11 +20,11 @@
 
 | 區域 | 能不能用 Foundry | 有沒有符合中度預設檢查的部署類型 |
 | --- | --- | --- |
-| `taiwannorth`（台灣北部） | 不在[專案區域清單][foundry-regions]，也不在模型區域表 | 沒有。這個值只適用於放在台灣的其他 Azure 資源。 |
+| `taiwannorth`（台灣北部） | 未列在[專案區域清單][foundry-regions]或模型區域表 | 模型區域表未列出。清單保留此值，供支援台灣北部的其他 Azure 資源使用。 |
 | `japaneast`（日本東部） | 可以 | 有，例如 `gpt-5.4` 的 `ProvisionedManaged`、`gpt-4.1-mini` 的 `Standard` |
-| `japanwest`（日本西部） | 不在專案區域清單，但[模型區域表][azure-model-regions]和 [Agent Service 區域表][agent-regions]有列，請先在 Foundry 確認能否建立 | 沒有。表上的模型是 Global 或 Data Zone 類型，例如 `MAI-Thinking-1`（預覽版）、`Phi-4` |
+| `japanwest`（日本西部） | 未列在專案區域清單，但[模型區域表][azure-model-regions]和 [Agent Service 區域表][agent-regions]有列。不能只憑這兩張表判斷能否建立專案。 | 模型區域表只列 Global 或 Data Zone 類型，例如 `Phi-4` 的 `GlobalStandard`。 |
 
-照預設值，中度機敏目前只有**日本東部**能部署符合部署類型檢查的模型。機關若要求資料留在台灣，這組設定沒有可用的 Foundry 模型，請改用符合要求的封閉式環境或其他服務。
+在三個預設區域中，模型區域表只在**日本東部**列出符合部署類型檢查的模型。這不代表你的訂用帳戶一定有配額，也不代表資料符合機關的儲存與處理地點要求。機關若要求資料留在台灣，不要把這組設定當成資料留台方案。
 
 ### Claude
 
@@ -47,7 +47,7 @@
 | 連線 | 從核准的網路測試能連，從其他網路測試不能連。[私人連線][private-link] |
 | 舊金鑰 | 停用後用舊金鑰試一次，應收到 HTTP 401。變更可能要數分鐘到數小時才生效。[停用金鑰][local-auth] |
 | 紀錄 | 實際操作一次，再到 Log Analytics 確認查得到。第一次可能要等兩小時。[診斷紀錄][logging] |
-| 不經部署就能呼叫的模型 | Foundry 有 instant access 和 Auto 兩種預覽功能，不必部署就能呼叫模型。Instant access 只在 West US 3，Auto 在日本兩區也能用，而且一律以 `GlobalStandard` 方式處理資料。測試中，[限制部署類型擋不住 instant access](lab-results.md#這次限制部署-sku擋不住-instant-access)。不需要時，把帳戶的 `modelAllowList` 設成空清單。[Instant access][instant]、[Auto][auto]、[Auto 支援區域][router-regions] |
+| 不經部署就能呼叫的模型 | Foundry 有 instant access 和 Auto 兩種預覽功能，不必部署就能呼叫模型。Instant access 只在 West US 3，Auto 在日本兩區也能用，而且一律以 `GlobalStandard` 方式處理資料。[限制部署類型不會關閉 instant access](lab-results.md#這次限制部署-sku擋不住-instant-access)。不需要這兩種功能時，把帳戶的 `properties.instant.modelAllowList` 設成 `[]`。[Instant access][instant]、[Auto][auto]、[Auto 支援區域][router-regions] |
 | Agent 的儲存位置 | 使用 standard setup 時，對話、檔案和索引會存在機關自己的 Cosmos DB、Storage 和 AI Search，這些資源也要一起檢查。[Agent standard setup][agent-standard] |
 | Agent 的對外連線 | Azure Policy 只檢查設定，不會替你建立限制。這項檢查仍是預覽版，三個預設區域中只支援日本西部。[Agent 對外連線][egress] |
 
@@ -57,7 +57,7 @@
 | --- | --- |
 | 資料分級與個資評估 | 分級結果、可使用的服務和條件。涉及個資時另留事前評估。[範本第四至八點][moda] |
 | 風險評估 | 附表二，以及依結果採取的措施，例如人工覆核、AI 標示、警語、契約要求和申訴管道。[範本第十一至十三點][moda] |
-| 高風險 Agent | 隔離環境、專用帳號、最小權限、會過期的憑證、強制人工審核、第三方套件審查和記憶檔備份。[範本第十點][moda] |
+| 高風險 Agent | 隔離環境、專用帳號、最小權限、外部連線使用會過期的憑證、強制人工審核、第三方套件審查，以及每次啟動強制載入的安全限制與定期備份、審查的長期記憶檔。[範本第十點][moda] |
 | 異常處理與訓練 | 誰能暫停服務、怎麼改用人工、多久內通報，以及定期訓練紀錄。[範本第十四、十五點][moda] |
 | 核可服務清單（可選） | 附表一建議列出人員可用的生成式 AI 服務，並使用機關核發或核可的帳號。附表一由機關斟酌採用，不是強制事項。[範本附表一][moda] |
 
