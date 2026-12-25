@@ -20,7 +20,7 @@
 
 | 區域 | 能不能用 Foundry | 有沒有符合中度預設檢查的部署類型 |
 | --- | --- | --- |
-| `japaneast`（日本東部，預設） | 可以 | 有，例如 `gpt-5.4` 的 `ProvisionedManaged`、`gpt-4.1-mini` 的 `Standard` |
+| `japaneast`（日本東部，預設） | 可以 | 有，例如 `gpt-5.4` 的 `ProvisionedManaged`、`gpt-4o`（`2024-11-20`）的 `Standard`。完整版本與退役日期見[允許清單](moderate-sensitive-allowlist.md#日本東部有哪些模型) |
 | `taiwannorth`（台灣北部） | 未列在[專案區域清單][foundry-regions]或模型區域表 | 模型區域表未列出台灣北部。 |
 | `japanwest`（日本西部） | 未列在專案區域清單，但[模型區域表][azure-model-regions]和 [Agent Service 區域表][agent-regions]有列。不能只憑這兩張表判斷能否建立專案。 | 模型區域表只列 Global 或 Data Zone 類型，例如 `Phi-4` 的 `GlobalStandard`。 |
 

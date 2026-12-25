@@ -12,48 +12,57 @@
 
 ## 日本東部有哪些模型
 
-只列 Microsoft Learn 對應部署類型的 **Asia Pacific** 表中，`japaneast` 欄打勾的模型與版本。這些列都屬於 Azure OpenAI，只代表區域表列為支援；實際能否建立部署，仍須確認模型的[生命週期][retirement]、配額及容量。
+下表是 Microsoft Learn 區域表中 `japaneast` 欄打勾的模型，並對照[退役時程][schedule]。全部都是 Azure OpenAI 模型。能否部署，還要看訂用帳戶的配額與容量。
+
+「能否新部署」的意思：
+
+- **可以**：正式版（GA）。
+- **可以，但要準備換**：Legacy，已有更新的模型，被淘汰前仍可新部署。
+- **限既有客戶**：Deprecated。只有曾經部署過同一版本的訂用帳戶才能再部署，新的訂用帳戶不行。[生命週期說明][retirement]
 
 ### Standard
 
 來源：[Standard/Regional 區域表][standard-apac]。
 
-| 模型 | 版本 |
-| --- | --- |
-| `gpt-4.1-mini` | `2025-04-14` |
-| `gpt-4o` | `2024-11-20` |
-| `text-embedding-3-large` | `1` |
-| `text-embedding-3-small` | `1` |
-| `text-embedding-ada-002` | `2` |
+| 模型 | 版本 | 能否新部署 | 退役日期 |
+| --- | --- | --- | --- |
+| `gpt-4o` | `2024-11-20` | 可以，但要準備換 | 2027-04-14 |
+| `gpt-4.1-mini` | `2025-04-14` | 限既有客戶 | 2027-04-14 |
+| `text-embedding-3-large` | `1` | 可以 | 2028-02-09 |
+| `text-embedding-3-small` | `1` | 可以 | 2028-02-09 |
+| `text-embedding-ada-002` | `2` | 可以 | 2028-02-09 |
 
 ### ProvisionedManaged
 
 來源：[Regional Provisioned Managed 區域表][provisioned-apac]。
 
-| 模型 | 版本 |
-| --- | --- |
-| `gpt-4.1` | `2025-04-14` |
-| `gpt-4.1-mini` | `2025-04-14` |
-| `gpt-4o` | `2024-05-13`、`2024-08-06`、`2024-11-20` |
-| `gpt-4o-mini` | `2024-07-18` |
-| `gpt-5` | `2025-08-07` |
-| `gpt-5-mini` | `2025-08-07` |
-| `gpt-5.1` | `2025-11-13` |
-| `gpt-5.2` | `2025-12-11` |
-| `gpt-5.4` | `2026-03-05` |
-| `gpt-5.4-mini` | `2026-03-17` |
-| `o1` | `2024-12-17` |
-| `o3-mini` | `2025-01-31` |
-| `o4-mini` | `2025-04-16` |
+| 模型 | 版本 | 能否新部署 | 退役日期 |
+| --- | --- | --- | --- |
+| `gpt-5.4` | `2026-03-05` | 可以 | 2027-09-02 |
+| `gpt-5.4-mini` | `2026-03-17` | 可以 | 2027-09-21 |
+| `gpt-5.2` | `2025-12-11` | 可以 | 2027-06-08 |
+| `gpt-5.1` | `2025-11-13` | 可以 | 2027-07-13 |
+| `gpt-5` | `2025-08-07` | 可以 | 2027-02-09 |
+| `gpt-5-mini` | `2025-08-07` | 可以 | 2027-07-13 |
+| `gpt-4o` | `2024-11-20` | 可以，但要準備換 | 2027-04-14 |
+| `gpt-4o` | `2024-08-06` | 限既有客戶 | 2027-04-14 |
+| `gpt-4o` | `2024-05-13` | 限既有客戶 | 2027-01-14 |
+| `gpt-4o-mini` | `2024-07-18` | 限既有客戶 | 2027-04-14 |
+| `gpt-4.1` | `2025-04-14` | 限既有客戶 | 2027-04-14 |
+| `gpt-4.1-mini` | `2025-04-14` | 限既有客戶 | 2027-04-14 |
+
+區域表的這一欄也還列著 `o1`（`2024-12-17`）、`o3-mini`（`2025-01-31`）和 `o4-mini`（`2025-04-16`），但[退役時程][schedule]的退役日期是 2026-11-19，已經過了，請不要選用。
 
 ## 為什麼沒有其他發行者的模型
 
 | 發行者或供應方式 | 查詢結果 |
 | --- | --- |
 | Microsoft | 在兩級預設的發行者清單內，但上述兩張表的日本東部欄沒有列出符合這兩種部署類型的 Microsoft 發行模型。 |
-| 由 Azure 銷售但非 OpenAI 的模型 | Azure 直售模型區域表只在 Azure OpenAI 分類列出 `Standard` 與 `ProvisionedManaged`，未列其他發行者使用這兩種區域型部署。[Azure 直售模型表][azure-models] |
+| Azure OpenAI 以外的 Azure 直售模型 | 區域表在這兩種部署類型下，所有地區都寫 Not available。[Azure 直售模型表][azure-models] |
 | 合作夥伴與社群模型 | Microsoft Learn 的[合作夥伴區域表][partners]只列 `GlobalStandard` 和 `DataZoneStandard`，不符合中度機敏的兩種預設部署類型。 |
 | Anthropic | 已從預設的發行者清單移除。Claude 未在日本東部提供；支援的 `GlobalStandard` 和部分型號的美國 `DataZoneStandard` 都不符合中度機敏的部署類型檢查。[Claude 區域表][partners]、[Claude 部署類型][claude-types] |
+
+所以照預設值，中度機敏實際能選的只有上面兩張表的 Azure OpenAI 模型。
 
 ## 參考：美國支援區域
 
@@ -80,4 +89,5 @@
 [claude-types]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/claude-models#deployment-types-and-regions
 [deployment-types]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types#data-processing-locations
 [quota]: https://learn.microsoft.com/en-us/azure/foundry/openai/quotas-limits#regional-quota-capacity-limits
-[retirement]: https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
+[retirement]: https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements#lifecycle-stages
+[schedule]: https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule#azure-openai

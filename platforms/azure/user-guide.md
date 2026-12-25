@@ -56,7 +56,7 @@
 - **選日本東部，不代表資料只在日本處理**：區域清單只檢查資源位置。以 Azure 直售模型為例，`GlobalStandard` 可能把提示和回應送到模型有部署的其他地理區。用機關可控之開放環境，契約要寫明儲存與處理地點；若機關要求資料留在台灣，不能只靠這份區域清單。[範本第七點][moda]、[部署類型][deployment-types]
 - **兩級預設都不核准 Anthropic**：Claude 未在日本東部提供。若在支援區域部署，Claude 不會通過兩級預設的核准模型檢查；`GlobalStandard` 和部分型號的 `DataZoneStandard`（美國）也不符合中度機敏的部署類型檢查。要評估 Claude，先確認實際處理地點、託管方式與 Anthropic 的條款。[Claude 可用區域][claude-regions]、[Claude 部署類型][claude-types]
 
-日本東部可用的模型與版本見[中度機敏允許清單](moderate-sensitive-allowlist.md)；契約注意事項見[區域與模型怎麼選](configuration.md#區域與模型怎麼選)。
+日本東部可用的模型、版本與退役日期見[中度機敏允許清單](moderate-sensitive-allowlist.md)；契約注意事項見[區域與模型怎麼選](configuration.md#區域與模型怎麼選)。
 
 ### 在 Azure 怎麼做
 
