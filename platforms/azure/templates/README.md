@@ -11,12 +11,12 @@
 | `assignNonSensitive` | 開始檢查**低度機敏（非機敏）** | `false` | 要檢查就填 `true` |
 | `assignModerateSensitive` | 開始檢查**中度機敏** | `false` | 要檢查就填 `true`，並填 `logAnalyticsResourceId` |
 | `logAnalyticsResourceId` | 紀錄應該送到哪個 Log Analytics 工作區。只用於中度機敏 | 空白 | 工作區「屬性」裡的資源 ID，不是工作區 ID。填了不會自動幫你開啟紀錄 |
-| `allowedLocations` | Azure 資源可以放在哪些區域。只用於中度機敏 | `taiwannorth`、`japaneast`、`japanwest` | [區域代碼][regions]，例如 `["japaneast"]` |
-| `allowedPublishers` | 可以使用哪些廠商的模型 | `microsoft`、`openai`、`anthropic`，另含模型目錄的大小寫寫法 | 模型卡上的發行者名稱，例如 `["OpenAI"]`。大小寫要一致 |
+| `allowedLocations` | 兩級都用這份清單檢查資源位置，只列出不符合的資源，不阻擋部署 | `["japaneast"]`（日本東部） | 保留預設，或填入機關核准的[區域代碼][regions] |
+| `allowedPublishers` | 哪些廠商的模型會通過核准模型檢查 | `Microsoft`、`OpenAI`、`microsoft`、`openai` | 模型卡上的發行者名稱，例如 `["OpenAI"]`。大小寫要一致 |
 | `allowedAssetIds` | 可以使用哪些特定模型 | 空清單 | 模型卡上的 Model ID，見[只核准特定模型](#只核准特定模型) |
 | `permittedDestinations` | 檢查 hosted agent 設定允許哪些對外目的地。只用於中度機敏，不會替 Agent 設定連線限制 | 空清單，代表沒有核准任何目的地 | `api.example.com` 或 `api.example.com/public/*`，不加 `https://`、連接埠、查詢字串或片段。只填主機名稱會涵蓋所有路徑。最多 100 項。[填寫規則][egress] |
 
-清單要用方括號和雙引號，例如 `["japaneast","japanwest"]`；空清單填 `[]`。
+清單要用方括號和雙引號，例如 `["japaneast"]`；空清單填 `[]`。
 
 ### 填錯會怎樣
 
@@ -32,13 +32,13 @@
 
 ### 發行者名稱的大小寫
 
-依[微軟文件][models-doc]，設定時請照模型卡上的發行者名稱或模型 ID 填寫，包含大小寫。範本保留原本的全小寫值，也納入模型卡上的 [`Microsoft`][microsoft-model]、[`OpenAI`][openai-model]、[`Anthropic`][anthropic-model]，共六個值：
+依[微軟文件][models-doc]，設定時請照模型卡上的發行者名稱或模型 ID 填寫，包含大小寫。兩級預設都包含模型卡上的 [`Microsoft`][microsoft-model]、[`OpenAI`][openai-model] 及其全小寫寫法，共四個值：
 
 ```json
-["Microsoft","OpenAI","Anthropic","microsoft","openai","anthropic"]
+["Microsoft","OpenAI","microsoft","openai"]
 ```
 
-要移除某個廠商，兩種寫法都要刪。
+要移除某個廠商，兩種寫法都要刪。預設不含 Anthropic，因為 [Claude](../configuration.md#claude) 未在日本東部提供，部署類型也不符合中度機敏預設檢查。
 
 ### 只核准特定模型
 
@@ -72,5 +72,4 @@ az policy definition delete --subscription "$SUBSCRIPTION" --name 'foundry-disab
 [models-doc]: https://learn.microsoft.com/en-us/azure/foundry/how-to/model-deployment-policy
 [microsoft-model]: https://ai.azure.com/catalog/models/Phi-4
 [openai-model]: https://ai.azure.com/catalog/models/gpt-4.1-mini
-[anthropic-model]: https://ai.azure.com/catalog/models/claude-sonnet-4-5
 [egress]: https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/govern-hosted-agent-egress-azure-policy#set-destination-and-action-requirements

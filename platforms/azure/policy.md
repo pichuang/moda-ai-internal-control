@@ -2,7 +2,7 @@
 
 Azure Policy 是檢查設定的工具；[數位發展部範本](../../docs/template-analysis.md)沒有指定使用它。只想部署原則時，請先看[操作指南](user-guide.md)。以下按 [Azure Policy 公開定義](https://github.com/Azure/azure-policy/tree/f00a11f/built-in-policies)列出各原則用途；個別測試方式與結果見[測試紀錄](lab-results.md)。
 
-可使用[訂用帳戶範本](../../README.md#開啟-azure-檢查)一次建立兩個自訂原則與兩個 initiative。非機敏 initiative 包含 4 個內建原則；中度機敏 initiative 包含 21 個內建原則及 2 個自訂原則。工具與出站 Preview 原則也包含在中度機敏 initiative。
+可使用[訂用帳戶範本](../../README.md#開啟-azure-檢查)一次建立兩個自訂原則與兩個 initiative。非機敏 initiative 包含 5 個內建原則；中度機敏 initiative 包含 21 個內建原則及 2 個自訂原則。兩級都稽核資源區域，預設為日本東部；工具與出站 Preview 原則只納入中度機敏 initiative。
 
 ## 指派策略
 
@@ -74,7 +74,7 @@ az policy definition create \
 
 核准或禁止工具、hosted agent 出站政策為 Preview，建議先 Audit。工具原則不檢查 hosted agent 程式碼，也不評估 Copilot harness 的 prompt agent；runtime 阻擋需另設 `toolControls`。`approvedToolTypes`、`approvedMcpEndpoints`、`approvedMcpConnectors` 預設空白，會使帶工具的 agent 全部不合規；`deniedToolTypes`、`deniedMcpEndpoints`、`deniedMcpConnectors` 預設空白，則不會命中封鎖。核准 `mcp` 類型可能放行所有 MCP 工具。
 
-範本若指派中度機敏原則組，區域與周邊服務規則會檢查整個訂用帳戶內適用的資源，不只 Foundry。改回 `assign*=false` 不會刪除指派；停止稽核請依[回復步驟](user-guide.md#停止檢查)操作。
+範本指派任一級原則組時，區域規則都會檢查整個訂用帳戶內適用的資源，不只 Foundry。中度機敏的周邊服務規則也以整個訂用帳戶為範圍。改回 `assign*=false` 不會刪除指派；停止稽核請依[回復步驟](user-guide.md#停止檢查)操作。
 
 Policy 無法取代[機關自己的管控](configuration.md#兩級都要由機關自己處理的事項)。若由 Audit 改為 Deny、Modify 或 DeployIfNotExists，先在測試範圍核對影響；Modify 和 DeployIfNotExists [需要配置指派的受控識別和權限](https://learn.microsoft.com/en-us/azure/governance/policy/how-to/remediate-resources)。
 

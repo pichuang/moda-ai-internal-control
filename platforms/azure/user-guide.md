@@ -24,8 +24,8 @@
 
 ### 在 Azure 怎麼做
 
-1. 用[開啟檢查](#開啟檢查)的步驟，把 `assignNonSensitive` 設為 `true`，其他參數保留預設。
-2. 等結果出來，照下表修正。這 [4 項檢查][low-set]是本專案選的基本設定，不是範本條文。
+1. 用[開啟檢查](#開啟檢查)的步驟，把 `assignNonSensitive` 設為 `true`。資源區域預設是日本東部；若機關已核准其他區域，填入 `allowedLocations`。
+2. 等結果出來，照下表修正。這 [5 項檢查][low-set]是本專案選的基本設定，不是範本條文。
 
 | 檢查項目 | 出現「不符合」時怎麼修 |
 | --- | --- |
@@ -33,6 +33,7 @@
 | `diagnosticLogs`：是否有診斷設定 | 在 Foundry 資源的「診斷設定」新增一筆，選擇要保存的紀錄和位置。這條原則不檢查紀錄是否真的送達。[診斷紀錄][logging] |
 | `approvedModels`：模型是否在核准清單 | 改用核准的模型；若機關已核准這個模型，就把它加進清單。[參數說明](templates/README.md#參數表) |
 | `modelEligibility`：是否用了預覽版模型 | 改用正式版（GA）模型。[模型原則][model-policy] |
+| `allowedLocations`：資源是否放在核准區域 | 若要加進清單，先取得機關核准；否則依資源支援的方式移轉或在核准區域重建。[區域清單的限制](templates/README.md#區域清單管不到什麼) |
 
 ## 中度機敏
 
@@ -49,26 +50,25 @@
 
 [低度機敏](#低度機敏非機敏)的第 2 至 4 項也要做。涉及個資時，先按機關的個資管理制度評估；使用會對外發送、改資料或影響民眾權益的 Agent 時，另加人工審核等措施。[範本第三、四、十至十三點][moda]
 
-### 先看懂三個預設值
+### 先看區域與模型限制
 
-- **台灣北部在允許清單，但不在 Foundry 公開區域表**：Foundry 的[專案區域清單][foundry-regions]和 [Azure 直售模型區域表][model-regions]都沒有列出 `taiwannorth`。清單保留此值，供支援台灣北部的其他 Azure 資源使用。
-- **選日本區域，不代表資料只在日本處理**：區域清單只檢查資源位置。以 Azure 直售模型為例，`GlobalStandard` 可能把提示和回應送到模型有部署的其他地理區。用機關可控之開放環境，契約要寫明儲存與處理地點；機關若要求資料留在台灣，不能只靠移除 `japaneast` 和 `japanwest`。[範本第七點][moda]、[部署類型][deployment-types]
-- **允許 Anthropic 發行者，不代表能在預設區域部署 Claude**：三個預設區域都不在 Claude 的部署區域表；Claude 提供的是 `GlobalStandard` 和部分型號的 `DataZoneStandard`（美國），都不在中度機敏預設的部署類型清單。要評估 Claude，先確認實際處理地點、託管方式與 Anthropic 的條款；若不核准，請從發行者清單移除 `Anthropic` 和 `anthropic`，也不要將 Claude 的模型 ID 加入核准清單。[Claude 可用區域][claude-regions]、[Claude 部署類型][claude-types]
+- **預設只列日本東部**：兩級的 `allowedLocations` 都只有 `japaneast`。Foundry 的[專案區域清單][foundry-regions]和 [Azure 直售模型區域表][model-regions]都未列出台灣北部。
+- **選日本東部，不代表資料只在日本處理**：區域清單只檢查資源位置。以 Azure 直售模型為例，`GlobalStandard` 可能把提示和回應送到模型有部署的其他地理區。用機關可控之開放環境，契約要寫明儲存與處理地點；若機關要求資料留在台灣，不能只靠這份區域清單。[範本第七點][moda]、[部署類型][deployment-types]
+- **兩級預設都不核准 Anthropic**：Claude 未在日本東部提供。若在支援區域部署，Claude 不會通過兩級預設的核准模型檢查；`GlobalStandard` 和部分型號的 `DataZoneStandard`（美國）也不符合中度機敏的部署類型檢查。要評估 Claude，先確認實際處理地點、託管方式與 Anthropic 的條款。[Claude 可用區域][claude-regions]、[Claude 部署類型][claude-types]
 
-三個區域各有哪些模型、契約要注意什麼，見[區域與模型怎麼選](configuration.md#區域與模型怎麼選)。
+日本東部可用的模型與版本見[中度機敏允許清單](moderate-sensitive-allowlist.md)；契約注意事項見[區域與模型怎麼選](configuration.md#區域與模型怎麼選)。
 
 ### 在 Azure 怎麼做
 
 1. 準備一個 Log Analytics 工作區，從它的「屬性」複製**資源 ID**，不是工作區 ID。完整格式是 `/subscriptions/<訂用帳戶 ID>/resourceGroups/<資源群組>/providers/Microsoft.OperationalInsights/workspaces/<工作區名稱>`。[取得工作區資源 ID][workspace-id]
 2. 用[開啟檢查](#開啟檢查)的步驟，把 `assignModerateSensitive` 設為 `true`，並在 `logAnalyticsResourceId` 貼上資源 ID。區域和模型清單改成機關核准的範圍。
-3. 等結果出來，先修上面的 4 個基本項目，再照下表修正。整組共 [23 項][mid-set]。
+3. 等結果出來，先處理[兩級共用的 5 項檢查](#在-azure-怎麼做)，再照下表修正。整組共 [23 項][mid-set]。
 4. 用假資料測試：核准的人和網路連得到，未核准的連不到，紀錄也進了工作區。再加上契約和佐證都齊全，才放入真實資料。
 
 | 檢查項目 | 出現「不符合」時怎麼修 |
 | --- | --- |
 | `privateLink`、`disablePublicNetwork` | 先建立私人端點並確認連得到，再關閉公用網路。[私人連線][private-link] |
 | `logsToWorkspace` | 在診斷設定選指定的工作區。這條原則要求有啟用的 `audit` 類別群組和停用的 `allLogs` 類別群組，只選個別紀錄類別不算。[原則定義][workspace-rule] |
-| `allowedLocations` | 資源放在清單以外的區域。若要加進清單，先取得機關核准；否則依該資源支援的方式移轉或在核准區域重建。 |
 | `allowedDeploymentSkus` | 選擇支援 `Standard` 或 `ProvisionedManaged` 的模型與版本，並在核准區域建立符合要求的部署。[部署類型][deployment-types]、[模型區域表][model-regions] |
 | `storage…`、`cosmos…`、`search…`、`vault…`、`insights…` | 這些是 Storage、Cosmos DB、AI Search、Key Vault 和 Application Insights。依項目名稱關閉公用網路或金鑰登入、改用私人連線，或開啟刪除保護。 |
 | `approvedTools` | 預設沒有核准任何工具。這條原則會檢查 Agent 或 Toolbox 設定中列出的工具，不檢查 hosted agent 程式碼。請維護者把核准的工具加進[原則組][mid-set]。 |
@@ -84,7 +84,7 @@
 2. 選擇訂用帳戶。「區域」只是存放這次部署紀錄的地方，不影響 AI 在哪裡處理資料。[訂用帳戶部署][deploy]
 3. 依資料等級填參數。網頁會把名稱拆開顯示，例如 `assignNonSensitive` 會變成 **Assign Non Sensitive**。[部署按鈕][deploy-button]
 
-   **低度機敏**：將 **Assign Non Sensitive** 設為 `true`，其餘保留預設。
+   **低度機敏**：將 **Assign Non Sensitive** 設為 `true`。若機關核准的區域不是只有日本東部，填寫 `allowedLocations`；不必填工作區資源 ID。
 
    **中度機敏**：將 **Assign Moderate Sensitive** 設為 `true`，在工作區資源 ID 欄位（`logAnalyticsResourceId`）貼上完整 ID，並依機關核准的範圍填區域和模型。另一個指派開關維持 `false`。[參數表](templates/README.md#參數表)
 4. 按「檢閱 + 建立」，核對後按「建立」。
@@ -114,7 +114,7 @@ ASSIGNMENT='ai-moderate-sensitive'
 POLICY_ARGS=(
   'assignModerateSensitive=true'
   'logAnalyticsResourceId=<Log Analytics 工作區資源 ID>'
-  # 只允許日本東部、只允許 OpenAI 的寫法；要用預設值就刪掉這兩行
+  # 下兩行可省略：第一行明填兩級共用的區域預設；第二行示範只核准 OpenAI
   'allowedLocations=["japaneast"]'
   'allowedPublishers=["OpenAI","openai"]'
 )

@@ -9,21 +9,17 @@ param assignModerateSensitive bool = false
 @description('Log Analytics 工作區完整資源 ID。指派中度機敏 initiative 時必填。')
 param logAnalyticsResourceId string = ''
 
-@description('允許的資源區域，只用於中度機敏稽核。此設定不限制模型處理地點。')
+@description('兩級稽核共用的資源區域清單。此設定不限制模型處理地點。')
 param allowedLocations array = [
-  'taiwannorth'
   'japaneast'
-  'japanwest'
 ]
 
 @description('允許的模型發行者。名稱區分大小寫，預設同時列出模型目錄的寫法與全小寫。只想核准個別模型時，請清空此清單，改填模型資產 ID。')
 param allowedPublishers array = [
   'Microsoft'
   'OpenAI'
-  'Anthropic'
   'microsoft'
   'openai'
-  'anthropic'
 ]
 
 @description('允許的模型資產 ID。')
@@ -68,6 +64,7 @@ resource nonSensitiveAssignment 'Microsoft.Authorization/policyAssignments@2023-
     parameters: {
       allowedPublishers: { value: allowedPublishers }
       allowedAssetIds: { value: allowedAssetIds }
+      allowedLocations: { value: allowedLocations }
     }
   })
 }

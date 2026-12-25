@@ -9,10 +9,8 @@
         "defaultValue": [
           "Microsoft",
           "OpenAI",
-          "Anthropic",
           "microsoft",
-          "openai",
-          "anthropic"
+          "openai"
         ],
         "metadata": {
           "displayName": "允許的模型發行者",
@@ -30,9 +28,7 @@
       "allowedLocations": {
         "type": "Array",
         "defaultValue": [
-          "taiwannorth",
-          "japaneast",
-          "japanwest"
+          "japaneast"
         ],
         "metadata": {
           "displayName": "允許的資源區域",

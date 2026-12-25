@@ -14,23 +14,23 @@
 
 來源：[部署類型與處理地點][deployment-types]、[本專案的部署類型清單][sku-rule]。
 
-### 三個預設區域
+### 預設區域與模型可用性
 
-依 2026-12-25 的微軟公開文件整理。模型常有變動，部署前請再查一次[模型區域表][azure-model-regions]。
+兩級的資源區域清單預設只有 `japaneast`（日本東部）。下表依 2026-12-25 的微軟公開文件整理；若機關核准其他區域，請先查[模型區域表][azure-model-regions]，再調整清單。
 
 | 區域 | 能不能用 Foundry | 有沒有符合中度預設檢查的部署類型 |
 | --- | --- | --- |
-| `taiwannorth`（台灣北部） | 未列在[專案區域清單][foundry-regions]或模型區域表 | 模型區域表未列出。清單保留此值，供支援台灣北部的其他 Azure 資源使用。 |
-| `japaneast`（日本東部） | 可以 | 有，例如 `gpt-5.4` 的 `ProvisionedManaged`、`gpt-4.1-mini` 的 `Standard` |
+| `japaneast`（日本東部，預設） | 可以 | 有，例如 `gpt-5.4` 的 `ProvisionedManaged`、`gpt-4.1-mini` 的 `Standard` |
+| `taiwannorth`（台灣北部） | 未列在[專案區域清單][foundry-regions]或模型區域表 | 模型區域表未列出台灣北部。 |
 | `japanwest`（日本西部） | 未列在專案區域清單，但[模型區域表][azure-model-regions]和 [Agent Service 區域表][agent-regions]有列。不能只憑這兩張表判斷能否建立專案。 | 模型區域表只列 Global 或 Data Zone 類型，例如 `Phi-4` 的 `GlobalStandard`。 |
 
-在三個預設區域中，模型區域表只在**日本東部**列出符合部署類型檢查的模型。這不代表你的訂用帳戶一定有配額，也不代表資料符合機關的儲存與處理地點要求。機關若要求資料留在台灣，不要把這組設定當成資料留台方案。
+上表只有**日本東部**列出符合中度機敏預設部署類型檢查的模型。這不代表你的訂用帳戶一定有配額，也不代表資料符合機關的儲存與處理地點要求。機關若要求資料留在台灣，不要把這組設定當成資料留台方案。
 
 ### Claude
 
-[Claude 是 Anthropic 銷售和營運的第三方模型][claude-privacy]。使用前先知道三件事：
+[Claude 是 Anthropic 銷售和營運的第三方模型][claude-privacy]。兩級的預設發行者清單都不含 Anthropic，因為 Claude 未在日本東部提供，部署類型也不符合中度機敏預設檢查。評估使用前，請確認下列條件：
 
-- **沒有在三個預設區域提供**：目前只列在部分美國區域和瑞典中部。[可用區域][partner-regions]
+- **未在預設的日本東部提供**：目前只列在部分美國區域和瑞典中部。[可用區域][partner-regions]
 - **只有兩種部署類型**：所有型號都有 `GlobalStandard`；部分託管在 Azure 的型號另有美國的 `DataZoneStandard`。兩種都不符合中度機敏的預設檢查。[部署類型][claude-types]
 - **託管方式影響資料去向**：選 Hosted on Azure，提示與輸出不會離開 Azure；選 Hosted on Anthropic infrastructure，可能在 Azure 以外處理。兩種都適用 Anthropic 的條款，並由 Anthropic 擔任獨立的資料處理者。[資料與隱私][claude-privacy]
 
@@ -49,7 +49,7 @@
 | 紀錄 | 實際操作一次，再到 Log Analytics 確認查得到。第一次可能要等兩小時。[診斷紀錄][logging] |
 | 不經部署就能呼叫的模型 | Foundry 有 instant access 和 Auto 兩種預覽功能，不必部署就能呼叫模型。Instant access 只在 West US 3，Auto 在日本兩區也能用，而且一律以 `GlobalStandard` 方式處理資料。[限制部署類型不會關閉 instant access](lab-results.md#這次限制部署-sku擋不住-instant-access)。不需要這兩種功能時，把帳戶的 `properties.instant.modelAllowList` 設成 `[]`。[Instant access][instant]、[Auto][auto]、[Auto 支援區域][router-regions] |
 | Agent 的儲存位置 | 使用 standard setup 時，對話、檔案和索引會存在機關自己的 Cosmos DB、Storage 和 AI Search，這些資源也要一起檢查。[Agent standard setup][agent-standard] |
-| Agent 的對外連線 | Azure Policy 只檢查設定，不會替你建立限制。這項檢查仍是預覽版，三個預設區域中只支援日本西部。[Agent 對外連線][egress] |
+| Agent 的對外連線 | Azure Policy 只檢查設定，不會替你建立限制。這項稽核仍是預覽版，支援區域包含日本西部，不包含預設的日本東部。[Agent 對外連線][egress] |
 
 ## 兩級都要由機關自己處理的事項
 
