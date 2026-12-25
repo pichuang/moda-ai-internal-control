@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.36.1.42791",
-      "templateHash": "10745541522725729261"
+      "templateHash": "11256534434454561016"
     }
   },
   "parameters": {
@@ -13,14 +13,14 @@
       "type": "bool",
       "defaultValue": false,
       "metadata": {
-        "description": "在本訂用帳戶指派非機敏 initiative。"
+        "description": "在整個訂用帳戶啟用非機敏稽核。"
       }
     },
     "assignModerateSensitive": {
       "type": "bool",
       "defaultValue": false,
       "metadata": {
-        "description": "在本訂用帳戶指派中度機敏 initiative。"
+        "description": "在整個訂用帳戶啟用中度機敏稽核。"
       }
     },
     "logAnalyticsResourceId": {
@@ -32,16 +32,23 @@
     },
     "allowedLocations": {
       "type": "array",
-      "defaultValue": [],
+      "defaultValue": [
+        "japaneast"
+      ],
       "metadata": {
-        "description": "允許的資源區域；空清單會使受管資源顯示不合規。"
+        "description": "兩級稽核共用的資源區域清單。此設定不限制模型處理地點。"
       }
     },
     "allowedPublishers": {
       "type": "array",
-      "defaultValue": [],
+      "defaultValue": [
+        "Microsoft",
+        "OpenAI",
+        "microsoft",
+        "openai"
+      ],
       "metadata": {
-        "description": "允許的模型發行者。"
+        "description": "允許的模型發行者。名稱區分大小寫，預設同時列出模型目錄的寫法與全小寫。只想核准個別模型時，請清空此清單，改填模型資產 ID。"
       }
     },
     "allowedAssetIds": {
@@ -55,7 +62,7 @@
       "type": "array",
       "defaultValue": [],
       "metadata": {
-        "description": "允許的 Agent 出站目的地。"
+        "description": "允許的 hosted agent 出站目的地，只用於中度機敏稽核。填主機名或主機名加路徑，不加通訊協定。"
       }
     }
   },
@@ -162,10 +169,15 @@
         "parameters": {
           "allowedPublishers": {
             "type": "Array",
-            "defaultValue": [],
+            "defaultValue": [
+              "Microsoft",
+              "OpenAI",
+              "microsoft",
+              "openai"
+            ],
             "metadata": {
               "displayName": "允許的模型發行者",
-              "description": "空清單會使所有模型不合規。"
+              "description": "名稱區分大小寫，請照模型目錄填寫。模型的發行者或資產 ID 任一命中即符合這條原則；兩份清單都空白時，受此原則評估的模型都不合規。"
             }
           },
           "allowedAssetIds": {
@@ -174,6 +186,16 @@
             "metadata": {
               "displayName": "允許的模型資產 ID",
               "description": "列出核准的模型資產 ID。"
+            }
+          },
+          "allowedLocations": {
+            "type": "Array",
+            "defaultValue": [
+              "japaneast"
+            ],
+            "metadata": {
+              "displayName": "允許的資源區域",
+              "description": "檢查 Azure 資源的位置，不檢查模型處理地點。空清單會使這條原則檢查的區域型資源不合規。"
             }
           }
         },
@@ -222,6 +244,18 @@
                 "value": true
               }
             }
+          },
+          {
+            "policyDefinitionReferenceId": "allowedLocations",
+            "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/e56962a6-4747-49cd-b67b-bf8b01975c4c",
+            "parameters": {
+              "effect": {
+                "value": "Audit"
+              },
+              "listOfAllowedLocations": {
+                "value": "[[parameters('allowedLocations')]"
+              }
+            }
           }
         ]
       }
@@ -234,10 +268,15 @@
         "parameters": {
           "allowedPublishers": {
             "type": "Array",
-            "defaultValue": [],
+            "defaultValue": [
+              "Microsoft",
+              "OpenAI",
+              "microsoft",
+              "openai"
+            ],
             "metadata": {
               "displayName": "允許的模型發行者",
-              "description": "空清單會使所有模型不合規。"
+              "description": "名稱區分大小寫，請照模型目錄填寫。模型的發行者或資產 ID 任一命中即符合這條原則；兩份清單都空白時，受此原則評估的模型都不合規。"
             }
           },
           "allowedAssetIds": {
@@ -250,10 +289,12 @@
           },
           "allowedLocations": {
             "type": "Array",
-            "defaultValue": [],
+            "defaultValue": [
+              "japaneast"
+            ],
             "metadata": {
               "displayName": "允許的資源區域",
-              "description": "資源區域清單；空清單會使所有受管資源不合規。"
+              "description": "檢查 Azure 資源的位置，不檢查模型處理地點。空清單會使這條原則檢查的區域型資源不合規。"
             }
           },
           "logAnalyticsResourceId": {
@@ -567,7 +608,7 @@
       "type": "Microsoft.Authorization/policyAssignments",
       "apiVersion": "2023-04-01",
       "name": "[variables('nonSensitiveAssignmentTemplate').name]",
-      "properties": "[union(variables('nonSensitiveAssignmentTemplate').properties, createObject('policyDefinitionId', subscriptionResourceId('Microsoft.Authorization/policySetDefinitions', 'ai-nonsensitive'), 'scope', subscription().id, 'parameters', createObject('allowedPublishers', createObject('value', parameters('allowedPublishers')), 'allowedAssetIds', createObject('value', parameters('allowedAssetIds')))))]",
+      "properties": "[union(variables('nonSensitiveAssignmentTemplate').properties, createObject('policyDefinitionId', subscriptionResourceId('Microsoft.Authorization/policySetDefinitions', 'ai-nonsensitive'), 'scope', subscription().id, 'parameters', createObject('allowedPublishers', createObject('value', parameters('allowedPublishers')), 'allowedAssetIds', createObject('value', parameters('allowedAssetIds')), 'allowedLocations', createObject('value', parameters('allowedLocations')))))]",
       "dependsOn": [
         "[subscriptionResourceId('Microsoft.Authorization/policySetDefinitions', 'ai-nonsensitive')]"
       ]

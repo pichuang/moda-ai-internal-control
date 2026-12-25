@@ -6,10 +6,15 @@
     "parameters": {
       "allowedPublishers": {
         "type": "Array",
-        "defaultValue": [],
+        "defaultValue": [
+          "Microsoft",
+          "OpenAI",
+          "microsoft",
+          "openai"
+        ],
         "metadata": {
           "displayName": "允許的模型發行者",
-          "description": "空清單會使所有模型不合規。"
+          "description": "名稱區分大小寫，請照模型目錄填寫。模型的發行者或資產 ID 任一命中即符合這條原則；兩份清單都空白時，受此原則評估的模型都不合規。"
         }
       },
       "allowedAssetIds": {
@@ -22,10 +27,12 @@
       },
       "allowedLocations": {
         "type": "Array",
-        "defaultValue": [],
+        "defaultValue": [
+          "japaneast"
+        ],
         "metadata": {
           "displayName": "允許的資源區域",
-          "description": "資源區域清單；空清單會使所有受管資源不合規。"
+          "description": "檢查 Azure 資源的位置，不檢查模型處理地點。空清單會使這條原則檢查的區域型資源不合規。"
         }
       },
       "logAnalyticsResourceId": {

@@ -1,24 +1,31 @@
 targetScope = 'subscription'
 
-@description('在本訂用帳戶指派非機敏 initiative。')
+@description('在整個訂用帳戶啟用非機敏稽核。')
 param assignNonSensitive bool = false
 
-@description('在本訂用帳戶指派中度機敏 initiative。')
+@description('在整個訂用帳戶啟用中度機敏稽核。')
 param assignModerateSensitive bool = false
 
 @description('Log Analytics 工作區完整資源 ID。指派中度機敏 initiative 時必填。')
 param logAnalyticsResourceId string = ''
 
-@description('允許的資源區域；空清單會使受管資源顯示不合規。')
-param allowedLocations array = []
+@description('兩級稽核共用的資源區域清單。此設定不限制模型處理地點。')
+param allowedLocations array = [
+  'japaneast'
+]
 
-@description('允許的模型發行者。')
-param allowedPublishers array = []
+@description('允許的模型發行者。名稱區分大小寫，預設同時列出模型目錄的寫法與全小寫。只想核准個別模型時，請清空此清單，改填模型資產 ID。')
+param allowedPublishers array = [
+  'Microsoft'
+  'OpenAI'
+  'microsoft'
+  'openai'
+]
 
 @description('允許的模型資產 ID。')
 param allowedAssetIds array = []
 
-@description('允許的 Agent 出站目的地。')
+@description('允許的 hosted agent 出站目的地，只用於中度機敏稽核。填主機名或主機名加路徑，不加通訊協定。')
 param permittedDestinations array = []
 
 var allowedSkusDefinition = loadJsonContent('../policyDefinitions/Foundry/Deployment/AllowedDeploymentSkus/azurepolicy.json')
@@ -57,6 +64,7 @@ resource nonSensitiveAssignment 'Microsoft.Authorization/policyAssignments@2023-
     parameters: {
       allowedPublishers: { value: allowedPublishers }
       allowedAssetIds: { value: allowedAssetIds }
+      allowedLocations: { value: allowedLocations }
     }
   })
 }

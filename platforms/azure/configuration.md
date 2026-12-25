@@ -1,48 +1,82 @@
 # Microsoft Foundry 設定清單
 
-查證日：2026-12-25。以下是依[範本分析](../../docs/template-analysis.md)整理的技術參考，不是官方認證或合規保證。適用環境、契約及具體設定由機關認定。已在租用戶測試個別原則行為，但不是本 repo 的一次匯入範本、initiative 或指派；實測定義與本 repo JSON 是否相同未知，這些內容仍未在租用戶部署或驗證。詳見[租用戶實測結果](lab-results.md)。
+這份清單補充[操作指南](user-guide.md)，說明怎麼選區域與模型，以及 Azure Policy 查不到、要由人確認的事。這是非官方參考，請以[數位發展部範本][moda]及機關規範為準。
 
-## 先判斷資料等級
+## 區域與模型怎麼選
 
-非機敏資料可依風險評估考慮使用 Foundry；中度機敏資料須先確認服務與契約能符合本機關可控之開放環境要求。高度機敏資料須使用封閉式環境；依法不得使用人工智慧的資料不得處理。
+選模型時要分開看兩個地點：**資源放在哪裡**由區域決定，**資料在哪裡處理**由部署類型決定。
 
-**推論：**公有雲共享式模型服務可能不符合封閉式環境對運算與儲存專供的要求，保留容量不等於專用硬體證明。可評估 Azure Local 與 Foundry Local 離線作業，但該功能為 Preview，仍須逐項佐證專供、不外傳、紀錄及稽核，並確認預覽條款。
+| 部署類型 | 提示與回應在哪裡處理 | 是否符合中度機敏的部署類型檢查 |
+| --- | --- | --- |
+| `Standard`、`ProvisionedManaged` | 指定的 Azure 地理區內 | 符合 |
+| `DataZoneStandard` 等 Data Zone 類型 | 資料區內。亞太資料區包含多個國家或地區 | 不符合 |
+| `GlobalStandard` 等 Global 類型 | 可能在模型有部署的任何地理區處理，不限於資源所在的地理區 | 不符合 |
+
+來源：[部署類型與處理地點][deployment-types]、[本專案的部署類型清單][sku-rule]。
+
+### 預設區域與模型可用性
+
+兩級的資源區域清單預設只有 `japaneast`（日本東部）。下表依 2026-12-25 的微軟公開文件整理；若機關核准其他區域，請先查[模型區域表][azure-model-regions]，再調整清單。
+
+| 區域 | 能不能用 Foundry | 有沒有符合中度預設檢查的部署類型 |
+| --- | --- | --- |
+| `japaneast`（日本東部，預設） | 可以 | 有，例如 `gpt-5.4` 的 `ProvisionedManaged`、`gpt-4o`（`2024-11-20`）的 `Standard`。完整版本與退役日期見[允許清單](moderate-sensitive-allowlist.md#日本東部有哪些模型) |
+| `taiwannorth`（台灣北部） | 未列在[專案區域清單][foundry-regions]或模型區域表 | 模型區域表未列出台灣北部。 |
+| `japanwest`（日本西部） | 未列在專案區域清單，但[模型區域表][azure-model-regions]和 [Agent Service 區域表][agent-regions]有列。不能只憑這兩張表判斷能否建立專案。 | 模型區域表只列 Global 或 Data Zone 類型，例如 `Phi-4` 的 `GlobalStandard`。 |
+
+上表只有**日本東部**列出符合中度機敏預設部署類型檢查的模型。這不代表你的訂用帳戶一定有配額，也不代表資料符合機關的儲存與處理地點要求。機關若要求資料留在台灣，不要把這組設定當成資料留台方案。
+
+### Claude
+
+[Claude 是 Anthropic 銷售和營運的第三方模型][claude-privacy]。兩級的預設發行者清單都不含 Anthropic，因為 Claude 未在日本東部提供，部署類型也不符合中度機敏預設檢查。評估使用前，請確認下列條件：
+
+- **未在預設的日本東部提供**：目前只列在部分美國區域和瑞典中部。[可用區域][partner-regions]
+- **只有兩種部署類型**：所有型號都有 `GlobalStandard`；部分託管在 Azure 的型號另有美國的 `DataZoneStandard`。兩種都不符合中度機敏的預設檢查。[部署類型][claude-types]
+- **託管方式影響資料去向**：選 Hosted on Azure，提示與輸出不會離開 Azure；選 Hosted on Anthropic infrastructure，可能在 Azure 以外處理。兩種都適用 Anthropic 的條款，並由 Anthropic 擔任獨立的資料處理者。[資料與隱私][claude-privacy]
+
+非機敏資料可以使用開放環境，範本也沒有依廠商禁止模型。中度機敏資料要先確認處理地點、不用於訓練、不提供第三人、保存與刪除方式都能寫進契約並查證；做不到就不要使用。[範本第七、八點][moda]
 
 ## 中度機敏檢查清單
 
-| 領域 | 設定與待確認事項 |
+下列事項要由人確認，不能只看 Azure 顯示「符合」。
+
+| 項目 | 要確認什麼 |
 | --- | --- |
-| 身分 | 評估停用本機驗證 `disableLocalAuth: true`，使用 Microsoft Entra ID 與最小角色範圍。生效可能需要數小時，應確認舊金鑰失效；管理權限可搭配 PIM。 |
-| 網路 | 評估停用公用網路存取並使用 Private Endpoint；停用公用存取只管入站。Agent 出站另評估自備 VNet、路由與防火牆，或 managed VNet 核准清單。Managed VNet 核准出站功能限 80／443，文件所述不記錄出站流量；既有部署是否能變更網路架構須先確認。 |
-| 加密 | 非採用專線或 VPN 連線時，對傳輸及儲存的資料應採取加密保護措施；確認服務使用 TLS 與靜態加密。客戶自控金鑰（CMK）並非範本一律要求；採用時須確認各相依服務。 |
-| 處理地點 | 契約應明定資料儲存及處理之地點。確認模型部署類型、處理 geography 與契約約定。Global 處理範圍較廣；Data Zone 並非指定單一國家。資源位置不等於推論處理位置。 |
-| 服務與資料條款 | 核對模型供應者、訓練、第三方、保存與刪除條款；Azure 直售模型文件不應直接套用其他供應者。濫用監控可含人工審查；Modified Abuse Monitoring 需申請，2027-01-15 起首次提供的模型不適用，既有核准亦然。 |
-| 儲存 | Agent standard setup 使用自備 Cosmos DB、Storage 及 AI Search；CMK 各自設定。Responses API 與 hosted agent 有各自的儲存例外及限制，須核對文件與實際架構。 |
-| 佐證與紀錄 | 診斷設定可送 Log Analytics，另確認稽核報告涵蓋範圍。實測中只開 Audit 類別的一個帳戶顯示合規；這不代表各類別都已啟用，須逐類檢查。完整任務與工具紀錄屬附表一參考事項；現有紀錄樣本不足以判定診斷紀錄是否含提示或回應全文，不可據此推論不會記錄全文。Tracing 及紀錄內容須依機敏程度保護。 |
-| 工具與外部服務 | 使用核准清單；Bing Grounding、Web Search 與 SharePoint Grounding 有公用端點或資料邊界考量，須逐項檢查，機敏情境宜先封鎖再評估。 |
-| 模型及部署 | 使用模型與部署類型原則作技術輔助；核准模型不等同於機關核准生成式 AI 服務。Instant access 使用 global quota 且不需模型部署。實測的部署 SKU 原則擋不住 instant access；將帳戶 `modelAllowList` 設為空清單可停用它。單次觀察中，更新請求接受後約 36 秒仍可呼叫，約 3 分 39 秒起取樣時已停用；這不是固定生效時間，須實際驗證設定是否生效。 |
+| 契約與資料流向 | 把輸入、輸出、檔案、紀錄、備份和外部工具各送到哪裡列成一張表，逐項對照契約。使用 Azure 直售模型時，被標記為可能濫用的內容可能保存並由微軟授權人員審查。不能接受的機關若符合資格，可申請調整；2027 年 1 月 15 日起首次推出的模型不再適用這項調整。[範本第七點][moda]、[Azure 資料與隱私][openai-privacy]、[濫用監控][abuse] |
+| 加密 | 不走專線或 VPN 時，確認傳輸和儲存都已加密。[範本第七點][moda] |
+| 連線 | 從核准的網路測試能連，從其他網路測試不能連。[私人連線][private-link] |
+| 舊金鑰 | 停用後用舊金鑰試一次，應收到 HTTP 401。變更可能要數分鐘到數小時才生效。[停用金鑰][local-auth] |
+| 紀錄 | 實際操作一次，再到 Log Analytics 確認查得到。第一次可能要等兩小時。[診斷紀錄][logging] |
+| 不經部署就能呼叫的模型 | Foundry 有 instant access 和 Auto 兩種預覽功能，不必部署就能呼叫模型。Instant access 只在 West US 3，Auto 在日本兩區也能用，而且一律以 `GlobalStandard` 方式處理資料。[限制部署類型不會關閉 instant access](lab-results.md#這次限制部署-sku擋不住-instant-access)。不需要這兩種功能時，把帳戶的 `properties.instant.modelAllowList` 設成 `[]`。[Instant access][instant]、[Auto][auto]、[Auto 支援區域][router-regions] |
+| Agent 的儲存位置 | 使用 standard setup 時，對話、檔案和索引會存在機關自己的 Cosmos DB、Storage 和 AI Search，這些資源也要一起檢查。[Agent standard setup][agent-standard] |
+| Agent 的對外連線 | Azure Policy 只檢查設定，不會替你建立限制。這項稽核仍是預覽版，支援區域包含日本西部，不包含預設的日本東部。[Agent 對外連線][egress] |
 
-**推論：**APIM 的 LLM logging 僅涵蓋經過 APIM 的模型流量，不能單憑它證明已記錄所有 agent 工具執行；Responses API 支援範圍尚待確認。
+## 兩級都要由機關自己處理的事項
 
-## 高風險 Agent
+| 事項 | 要留下什麼 |
+| --- | --- |
+| 資料分級與個資評估 | 分級結果、可使用的服務和條件。涉及個資時另留事前評估。[範本第四至八點][moda] |
+| 風險評估 | 附表二，以及依結果採取的措施，例如人工覆核、AI 標示、警語、契約要求和申訴管道。[範本第十一至十三點][moda] |
+| 高風險 Agent | 隔離環境、專用帳號、最小權限、外部連線使用會過期的憑證、強制人工審核、第三方套件審查，以及每次啟動強制載入的安全限制與定期備份、審查的長期記憶檔。[範本第十點][moda] |
+| 異常處理與訓練 | 誰能暫停服務、怎麼改用人工、多久內通報，以及定期訓練紀錄。[範本第十四、十五點][moda] |
+| 核可服務清單（可選） | 附表一建議列出人員可用的生成式 AI 服務，並使用機關核發或核可的帳號。附表一由機關斟酌採用，不是強制事項。[範本附表一][moda] |
 
-範本第十點適用的高風險操作，除法規另有規定外，應採行環境隔離、獨立身分、最小權限及短效憑證等防護措施。發送資訊、資料異動或其他高風險動作應在執行層設人工審核，不只依賴提示。第三方 Skill／套件先審查，系統層級安全設定應於啟動時強制載入，長期記憶須定期備份及審查。
-
-MCP 直接工具的 `require_approval` 預設為 `always`；Toolbox 端點不強制該設定，須由 runtime 落實。Agent guardrails、工具呼叫介入點與 Foundry Memory 有 Preview 功能，使用前核對適用性。
-
-## 限制
-
-- 公開文件在查證日的模型區域清單未列 Taiwan North；**推論：**該清單所涵蓋的部署，其處理不在台灣區域。未查限量或未公開供應；地理位置和跨境規範須另行確認。
-- Instant access 為 Preview，目前只支援 West US 3。單次實測中，部署 SKU 原則未阻擋 instant access；設定帳戶 `properties.instant.modelAllowList: []` 後約 3 分 39 秒起取樣時已停用，這不是固定生效時間。**文件、未測：**Azure Policy 可在訂用帳戶層級停用 instant access，也可限制特定模型或供應者；更新帳戶 `instant` 設定時省略 `routing` 或 `raiPolicyName` 會重設這些欄位，`modelAllowList` 則以新清單取代舊清單。模型路由文件在 Auto 情境說明，設定變更最多可能需 15 分鐘才傳播至所有請求；是否同樣適用於一般 instant access，文件未明寫，本次也未測。Auto（未部署的 model router）可在所有 model router 支援區域使用，不受 instant access 的 West US 3 限制。這些文件描述的原則與區域行為均未實測。診斷紀錄是否含提示或回應全文仍未有答案；實測範圍與限制見[租用戶實測結果](lab-results.md)。夥伴模型條款及稽核報告範圍亦尚未確認。
-- 範本沒有要求以 Azure Policy 落實控制；參考[原則策略](policy.md)前須評估營運影響。
-
-## 來源
-
-- [模型部署類型](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types)
-- [模型區域可用性](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability)
-- [資料與隱私](https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/openai/data-privacy)
-- [濫用監控](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/abuse-monitoring)
-- [Private Link](https://learn.microsoft.com/en-us/azure/foundry/how-to/configure-private-link)、[managed VNet](https://learn.microsoft.com/en-us/azure/foundry/how-to/managed-virtual-network)、[停用本機驗證](https://learn.microsoft.com/en-us/azure/ai-services/disable-local-auth)
-- [Agent standard setup](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/standard-agent-setup)、[診斷紀錄](https://learn.microsoft.com/en-us/azure/foundry/how-to/diagnostic-logging)、[Agent tracing](https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept)
-- [MCP 工具](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/model-context-protocol)、[Instant access](https://learn.microsoft.com/en-us/azure/foundry/concepts/instant-models)
-- [Foundry Local 離線作業](https://learn.microsoft.com/en-us/azure/azure-arc/agents-tools-foundry-local/disconnected-operations/overview-disconnected)
+[moda]: https://www-api.moda.gov.tw/File/Get/moda/zh-tw/ZV5AKaZ9MUP4uWr
+[foundry-regions]: https://learn.microsoft.com/en-us/azure/foundry/reference/region-support#foundry-projects
+[agent-regions]: https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/limits-quotas-regions#supported-regions
+[deployment-types]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types#deployment-type-comparison
+[azure-model-regions]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability?tabs=az-apac
+[partner-regions]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-from-partners#region-availability-by-deployment-type
+[claude-privacy]: https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/claude-models/data-privacy
+[claude-types]: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/claude-models#deployment-types-and-regions
+[sku-rule]: policyDefinitions/Foundry/Deployment/AllowedDeploymentSkus/azurepolicy.json
+[local-auth]: https://learn.microsoft.com/en-us/azure/ai-services/disable-local-auth
+[private-link]: https://learn.microsoft.com/en-us/azure/foundry/how-to/configure-private-link
+[agent-standard]: https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/standard-agent-setup
+[egress]: https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/govern-hosted-agent-egress-azure-policy
+[openai-privacy]: https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/openai/data-privacy
+[abuse]: https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/abuse-monitoring
+[logging]: https://learn.microsoft.com/en-us/azure/foundry/how-to/diagnostic-logging
+[instant]: https://learn.microsoft.com/en-us/azure/foundry/concepts/instant-models
+[router-regions]: https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-router-models#supported-regions
+[auto]: https://learn.microsoft.com/en-us/azure/foundry/how-to/model-router-policy#govern-auto
