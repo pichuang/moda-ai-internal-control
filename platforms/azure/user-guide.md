@@ -35,6 +35,8 @@
 | `modelEligibility`：是否用了預覽版模型 | 改用正式版（GA）模型。[模型原則][model-policy] |
 | `allowedLocations`：資源是否放在核准區域 | 若要加進清單，先取得機關核准；否則依資源支援的方式移轉或在核准區域重建。[區域清單的限制](templates/README.md#區域清單管不到什麼) |
 
+部署類型、模型版本與退役日期見[非機敏允許清單](non-sensitive-allowlist.md)。選用 Global 或 Data Zone 部署前，請確認機關核准的處理範圍。
+
 ## 中度機敏
 
 ### 怎樣才符合
@@ -55,7 +57,7 @@
 - **從日本東部選擇支援的模型**：兩級的 `allowedLocations` 預設都是 `japaneast`。若機關指定其他區域，先查 Foundry 的[專案區域清單][foundry-regions]和 [Azure 直售模型區域表][model-regions]。
 - **用部署類型選擇處理範圍**：若提示與回應須在指定的 Azure 地理區內處理，請選 `Standard` 或 `ProvisionedManaged`。`GlobalStandard` 可能將請求送往模型有部署的其他地理區。`allowedLocations` 只檢查資源位置；使用機關可控之開放環境時，仍須在契約載明儲存與處理地點，若要求資料留台也須另行確認。[範本第七點][moda]、[部署類型][deployment-types]
 
-日本東部可用的模型、版本與退役日期見[中度機敏允許清單](moderate-sensitive-allowlist.md)；契約注意事項見[區域與模型怎麼選](configuration.md#區域與模型怎麼選)。
+日本東部及美國區域的模型版本與退役日期見[中度機敏允許清單](moderate-sensitive-allowlist.md)。選用美國區域前，須先取得機關對境外處理的核准；契約注意事項見[區域與模型怎麼選](configuration.md#區域與模型怎麼選)。
 
 ### 在 Azure 怎麼做
 
